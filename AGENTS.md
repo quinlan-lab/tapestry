@@ -124,9 +124,8 @@ paths. Fixture-preparation scripts and their shared configuration live in
 - `src/util/`: shared BED/VCF I/O, hap-map output, sorting/indexing, logging
   (`logging.sh` for shell, `logging_util.py` for Python), phase helpers,
   diagnostics.
-- `legacy/*.sh`: archived site-specific pipeline wrappers.
+- `legacy/*.sh`: archived site-specific pipeline wrappers and diagnostic/figure drivers.
 - `trio_dev_data/scripts/*.sh`: fixture preparation and shared configuration.
-- Top-level `*.sh`: standalone diagnostic/figure drivers.
 - `tests/`: unit and regression coverage for validation, normalization,
   inheritance, phasing, all-CpG publication, and nested phase-set handling;
   `tests/run_nextflow_e2e.sh` runs the informative Docker/resume fixture.

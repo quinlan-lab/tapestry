@@ -1,4 +1,5 @@
 #!/bin/bash
+# Archived site-specific driver; run from the repository root. See legacy/README.md.
 
 # Verify the PS-tag precondition for the phase-set assignment fix in
 # phasing_trio.py before regenerating hap-map output.
@@ -11,8 +12,8 @@
 # assignment, so do NOT trust regenerated output until all three pass.
 #
 # Usage:
-#   Production:  ./check_ps_precondition.sh
-#   Dev mode:    ./check_ps_precondition.sh --dev-dir trio_dev_data
+#   Production:  ./legacy/check_ps_precondition.sh
+#   Dev mode:    ./legacy/check_ps_precondition.sh --dev-dir trio_dev_data
 
 source src/util/logging.sh
 

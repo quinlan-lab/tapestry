@@ -1,3 +1,4 @@
+# Archived site-specific driver; run from the repository root. See legacy/README.md.
 repo=/scratch/ucgd/lustre-labs/quinlan/u6018199/Platinum-Pedigree-Inheritance
 
 ped=${repo}/data/CEPH1463.ped

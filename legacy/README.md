@@ -55,6 +55,31 @@ results manifest. It does not invoke the old `src/expand_to_all_cpgs.py` CLI.
 That legacy expansion code remains useful as a historical/count-mode reference;
 its removal would be a separate dependency and parity audit.
 
+### Archived diagnostic and figure drivers
+
+Two additional site-specific drivers are retained here. Run them from the
+repository root:
+
+- [`check_ps_precondition.sh`](check_ps_precondition.sh) checks the historical
+  CEPH1463 trio's VCF/phase-block agreement, with optional `--dev-dir trio_dev_data`.
+- [`plot_pedigree_haplotypes.sh`](plot_pedigree_haplotypes.sh) reproduces three
+  historical CEPH1463 plot variants using fixed CHPC inputs and a chr22 window.
+  `BUILD_HAPLOTYPE_ANCESTRY` uses the plotting Python module's layout code through
+  the ancestry visualizer; it does not invoke this shell driver.
+
+The redundant site-specific markers-VCF shell wrapper was removed. Its Python
+utility remains available with explicit inputs and output location:
+
+```bash
+PYTHONPATH=src:src/util .venv/bin/python src/util/write_deduced_haplotype_markers_vcf.py \
+  --markers /path/to/family.markers.sorted.txt \
+  --sample NA12879 \
+  --out-dir /path/to/igv-tracks
+```
+
+Repeat `--sample` to pool samples. The utility compresses and indexes the VCF
+using `bgzip` and `tabix` by default; `--no-index` leaves a plain VCF.
+
 ### Scripts kept outside the archive
 
 - `trio_dev_data/scripts/trio_dev_data_config.sh`, `trio_dev_data/scripts/trio_dev_data_create.sh`,
@@ -64,12 +89,6 @@ its removal would be a separate dependency and parity audit.
 - `tests/run_nextflow_*.sh` and `analysis/*/reproduce.sh` exercise or reproduce
   current workflows and analyses.
 - `src/util/logging.sh` and `src/util/trio_ped.sh` are live Nextflow helpers.
-- `check_ps_precondition.sh`, `plot_pedigree_haplotypes.sh`, and
-  `write_deduced_haplotype_markers_vcf.sh` are standalone diagnostic/figure/IGV
-  drivers. Their site-specific defaults may warrant a separate cleanup, but
-  they are not the eight pipeline wrappers replaced here. `BUILD_HAPLOTYPE_ANCESTRY`
-  uses the plotting Python module directly, rather than reproducing the shell
-  driver's three historical figure variants.
 
 ### Dependencies
 
