@@ -295,8 +295,9 @@ nextflow run . -entry pedigree -profile docker \
 | `--concordance-min-qual`, `--concordance-min-depth` | `20`, `5` |
 | `--qc-discordance-threshold`, `--qc-min-paired-cpgs` | `0.4`, `100` |
 
-Every pedigree run validates the PED, sample sets, WDL release, reference,
-artifact headers/indexes, and output collisions first. Settings are printed and saved
+Every pedigree run first calls [`prepare_pedigree_run.py`](src/prepare_pedigree_run.py)
+to validate the PED, sample sets, WDL release, reference, artifact headers/indexes,
+and output collisions, then resolve the input manifest and run settings. Settings are printed and saved
 in `pipeline_info/resolved-run.json`; canonical inputs and the validation report
 are saved alongside it. Users do not prepare an intermediate manifest.
 

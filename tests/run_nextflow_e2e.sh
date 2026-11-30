@@ -31,7 +31,7 @@ docker run --rm \
     --env PYTHONDONTWRITEBYTECODE=1 \
     --env PYTHONPATH=/work/src:/work/src/util \
     "${container_image}" python -c \
-    'from pathlib import Path; from tests.test_tapestry_validate import make_fixture; import sys; make_fixture(Path(sys.argv[1]), inheritance_informative=True)' \
+    'from pathlib import Path; from tests.test_prepare_pedigree_run import make_fixture; import sys; make_fixture(Path(sys.argv[1]), inheritance_informative=True)' \
     "/work/.test-work/${fixture_name}/fixture"
 
 common=(

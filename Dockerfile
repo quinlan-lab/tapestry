@@ -144,7 +144,7 @@ RUN gtg-ped-map --version \
     && gtg-concordance --version \
     && test -x /usr/local/bin/bedGraphToBigWig \
     && bcftools --version \
-    && python /opt/tapestry/src/tapestry_validate.py --help \
+    && python /opt/tapestry/src/prepare_pedigree_run.py --help \
     && python /opt/tapestry/src/filter_model_beds.py --help \
     && python /opt/tapestry/src/normalize_joint_vcf.py --help \
     && python /opt/tapestry/src/run_gtg_inheritance.py --help \

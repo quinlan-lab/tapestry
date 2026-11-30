@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and normalize a generic Tapestry pedigree/model-only run."""
+"""Prepare a pedigree/model-only run: validate inputs and emit normalized run records."""
 
 from __future__ import annotations
 

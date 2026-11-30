@@ -87,7 +87,7 @@ paths. Fixture-preparation scripts and their shared configuration live in
 - `ROADMAP.md`, `completed.md`, `impl.md`: remaining work, completed work, and
   the archived detailed implementation plan, respectively. Do not copy current
   interface details into planning documents.
-- `src/tapestry_validate.py`: converts family-WDL miniwdl `outputs.json`, PED,
+- `src/prepare_pedigree_run.py`: converts family-WDL miniwdl `outputs.json`, PED,
   and direct workflow settings into private canonical contracts, then performs
   strict manifest, reference, artifact-header/index, release, and
   output-collision validation. It avoids genome-wide record scans; consuming

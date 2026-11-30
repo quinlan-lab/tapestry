@@ -1,4 +1,4 @@
-"""Deterministic tests for the generic run-contract validator."""
+"""Deterministic tests for pedigree input validation and run preparation."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import pysam
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tapestry_validate import (  # noqa: E402
+from prepare_pedigree_run import (  # noqa: E402
     InputValidationError,
     format_validation_summary,
     validate_miniwdl_run,

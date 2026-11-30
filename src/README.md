@@ -6,7 +6,7 @@ dependencies, resources, and publication.
 
 | Role | Commands and modules |
 |---|---|
-| Pedigree input preparation | `tapestry_validate.py`, `normalize_joint_vcf.py`, `run_gtg_inheritance.py`, `filter_model_beds.py` |
+| Pedigree input preparation | `prepare_pedigree_run.py`, `normalize_joint_vcf.py`, `run_gtg_inheritance.py`, `filter_model_beds.py` |
 | Pedigree phasing and publication | `phase_meth_to_founder_haps.py`, `generate_reference_cpgs.py`, `expand_model_to_all_cpgs.py` |
 | Pedigree summaries and provenance | `capture_versions.py`, `summarize_haplotype_methylation.py`, `summarize_transmission_methylation.py`, `write_results_manifest.py` |
 | Pedigree visualization | `plot_haplotype_ancestry.py`, `plot_pedigree_haplotypes.py`, `plot_transmission_qc.py` |

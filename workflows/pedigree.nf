@@ -639,7 +639,7 @@ workflow RUN_VALIDATION {
     VALIDATE_INPUTS(
         channel.value(settings.inputs),
         channel.value(settings.publishRoot),
-        channel.value(file("${projectDir}/src/tapestry_validate.py", checkIfExists: true)),
+        channel.value(file("${projectDir}/src/prepare_pedigree_run.py", checkIfExists: true)),
         channel.value(settings.mountOptions)
     )
     VALIDATE_INPUTS.out.validation_summary.view { summary -> summary.trim() }

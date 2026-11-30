@@ -21,7 +21,7 @@
         "src/run_gtg_inheritance.py",
         "src/summarize_haplotype_methylation.py",
         "src/summarize_transmission_methylation.py",
-        "src/tapestry_validate.py",
+        "src/prepare_pedigree_run.py",
         "src/util/hap_map.py",
         "src/util/write_data.py",
         "src/write_results_manifest.py",
