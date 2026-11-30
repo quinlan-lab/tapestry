@@ -12,7 +12,9 @@ dependencies, resources, and publication.
 | Pedigree visualization | `build_interactive_pedigree.py`, `plot_static_pedigree.py`, `plot_transmission_qc.py` |
 | Trio preparation and phasing | `prefilter_whatshap_vcf.py`, `report_whatshap_crossovers.py`, `phase_meth_to_parent_haps.py` |
 | Trio model publication | `trio_model_methylation.py` |
-| Shared implementation | `phasing_pedigree.py`, `hap_map_pedigree.py`, `phasing_trio.py`, `hap_map_trio.py`, `get_meth_hap1_hap2.py`, `expand_to_all_cpgs_trio.py`, and `util/` |
+| Pedigree implementation modules | `phasing_pedigree.py`, `hap_map_pedigree.py` |
+| Trio implementation modules | `phasing_trio.py`, `hap_map_trio.py`, `expand_to_all_cpgs_trio.py` |
+| Utilities used by both workflows | `get_meth_hap1_hap2.py` and shared helpers in `util/` |
 | Optional read-based crossover investigation | `filter_whatshap_crossovers_by_reads.py` (tested standalone tool, outside the default workflows) |
 
 `expand_to_all_cpgs_trio.py` retains its historical CLI, but also supplies expansion
