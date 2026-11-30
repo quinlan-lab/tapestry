@@ -1,21 +1,21 @@
 # Legacy shell workflows
 
 Run commands from the repository root. These instructions describe the original
-site-specific deployment; the [README](../../README.md) is the entry point for the
+site-specific deployment; the [README](../README.md) is the entry point for the
 shared-container Nextflow workflows.
 
 ## Status and Nextflow replacements
 
 The eight original pipeline wrappers are archived in this directory.
 Neither Nextflow entry point invokes them. Run archived commands from the
-repository root, for example `bash docs/legacy_shell/run-whatshap.sh --dev-dir trio_dev_data`.
+repository root, for example `bash legacy/run-whatshap.sh --dev-dir trio_dev_data`.
 They retain site-specific paths, tool assumptions, and historical output layouts;
 archiving them does not establish compatibility with current fixtures or tools.
 
 Both Nextflow paths currently process **model methylation only**. The archived
 pipelines also called and processed count methylation, so they are not exact
 end-to-end equivalents. Keep the archive for that behavior and the real-data
-parity work tracked in [ROADMAP.md](../../ROADMAP.md).
+parity work tracked in [ROADMAP.md](../ROADMAP.md).
 
 ### Trio wrappers
 
@@ -153,7 +153,7 @@ nohup python src/phase_meth_to_founder_haps.py \
 The tool writes founder-phased methylation, haplotype maps, mismatch sites, and
 BigWigs for visualization in IGV:
 
-<img src="../../images/tapestry.pedigree.png" alt="XXX" width="900"/>
+<img src="../images/tapestry.pedigree.png" alt="XXX" width="900"/>
 
 ### Step 4 of pedigree workflow: Expanding the dataset to include all CpG sites in the reference and the sample genome, and to include unphased DNA methylation, and to flag CpGs as "allele-specific"
 
@@ -161,7 +161,7 @@ We would like to be aware of the existence of all CpG sites in the reference gen
 
 ### Output format of pedigree workflow
 
-See the [pedigree column definitions](../../README.md#output-format-of-pedigree-workflow).
+See the [pedigree column definitions](../README.md#output-format-of-pedigree-workflow).
 
 ## Legacy trio shell workflow
 
@@ -208,13 +208,13 @@ mismatch sites in BED and indexed VCF formats.
 WhatsHap's optional `phase --recombination-list` report records putative crossovers
 and flanking parental haplotype states, but does not identify transmitted
 haplotypes in blocks without reported crossovers. See the
-[source evidence and upstream test](../../docs/whatshap_recombination_evidence.md).
+[source evidence and upstream test](../docs/whatshap_recombination_evidence.md).
 
 The `phase_meth_to_parent_haps.sh` script calls `src/phase_meth_to_parent_haps.py`, which phases methylation levels in the kid to the corresponding haplotypes in the parents (A/B in dad, C/D in mom), and creates files for IGV visualization, e.g.,
 
-<img src="../../images/tapestry.trio.alignments.png" alt="Trio alignments in IGV" width="900"/>
+<img src="../images/tapestry.trio.alignments.png" alt="Trio alignments in IGV" width="900"/>
 
-<img src="../../images/tapestry.trio.methylation.png" alt="Trio methylation in IGV" width="900"/>
+<img src="../images/tapestry.trio.methylation.png" alt="Trio methylation in IGV" width="900"/>
 
 ### Step 4 of trio workflow: Expanding the dataset to include all CpG sites, unphased methylation, and per-member allele-specific CpG labeling
 
@@ -227,11 +227,11 @@ This step mirrors step 4 of the pedigree-wise workflow but is adapted for a trio
 
 Informative example of allele-specific methylation resulting from a SNP in the trio:
 
-<img src="../../images/tapestry.trio.allele-specific-methylation.png" alt="Trio allele-specific methylation in IGV" width="900"/>
+<img src="../images/tapestry.trio.allele-specific-methylation.png" alt="Trio allele-specific methylation in IGV" width="900"/>
 
 ### Output format of trio workflow
 
-See the [trio column definitions](../../README.md#output-format-of-trio-workflow).
+See the [trio column definitions](../README.md#output-format-of-trio-workflow).
 
 ### Trio dev data
 
@@ -244,14 +244,14 @@ File | Description
 `trio_dev_data/scripts/trio_dev_data_get_ref.sh` | Downloads the reference FASTA for the dev region chromosome from UCSC. Only needs to be run once: `./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data`.
 
 The checked-in trio fixture covers GRCh38 chr22:20,500,000–21,500,000.
-The [WhatsHap crossover experiments](../../analysis/crossover_experiments/README.md)
+The [WhatsHap crossover experiments](../analysis/crossover_experiments/README.md)
 run locally on that fixture and link to the code and results for the slide
 notes. For local fixture inspection in IGV, open the generated BEDs and
 indexed phased VCFs directly.
 
-The subsequent [trio model methylation analysis](../../analysis/nextflow-trio-model/README.md)
+The subsequent [trio model methylation analysis](../analysis/nextflow-trio-model/README.md)
 records and reproduces the second deck's phase blocks, crossover-aware parental
-maps, and child methylation figures. The [analysis index](../../analysis/README.md)
+maps, and child methylation figures. The [analysis index](../analysis/README.md)
 maps both slide decks to their source and output directories.
 
 The legacy methylation wrapper expects pb-CpG-tools v3.0.0 at a fixed CHPC
@@ -265,10 +265,10 @@ To run the trio workflow on the dev data, on CHPC:
 ./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data
 
 # Pipeline (pass --dev-dir trio_dev_data to each step):
-./docs/legacy_shell/run-whatshap.sh --dev-dir trio_dev_data
-./docs/legacy_shell/aligned_bam_to_cpg_scores.sh -t NA12879 NA12877 NA12878 --dev-dir trio_dev_data
-./docs/legacy_shell/phase_meth_to_parent_haps.sh --dev-dir trio_dev_data
-./docs/legacy_shell/expand_to_all_cpgs.trio.sh --dev-dir trio_dev_data
+./legacy/run-whatshap.sh --dev-dir trio_dev_data
+./legacy/aligned_bam_to_cpg_scores.sh -t NA12879 NA12877 NA12878 --dev-dir trio_dev_data
+./legacy/phase_meth_to_parent_haps.sh --dev-dir trio_dev_data
+./legacy/expand_to_all_cpgs.trio.sh --dev-dir trio_dev_data
 ```
 
 All output is written under `trio_dev_data/output/`.
@@ -290,7 +290,7 @@ ssh -N -L 127.0.0.1:8000:127.0.0.1:8000 hunnicutt
 ```
 
 In IGV Desktop, use **File > Open Session** to open
-[`trio_chr22_igv_session.xml`](../../trio_chr22_igv_session.xml) from the local
+[`trio_chr22_igv_session.xml`](../trio_chr22_igv_session.xml) from the local
 checkout. It opens near the isolated paternal crossover and includes a saved
 region for the distance-flagged cluster. It loads model methylation BigWigs
 using the existing trio output filenames and inferred WhatsHap crossovers from
@@ -306,7 +306,7 @@ track URLs in IGV.
 
 ## Remaining work
 
-See [ROADMAP.md](../../ROADMAP.md) for current release gates and planned work.
+See [ROADMAP.md](../ROADMAP.md) for current release gates and planned work.
 
 ## Resources
 

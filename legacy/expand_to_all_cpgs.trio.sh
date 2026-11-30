@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Archived site-specific wrapper; see legacy/README.md.
 # Run from the repository root. Current workflows use main.nf.
 
 # Usage:
-#   Production:  ./docs/legacy_shell/expand_to_all_cpgs.trio.sh
-#   Dev mode:    ./docs/legacy_shell/expand_to_all_cpgs.trio.sh --dev-dir trio_dev_data
+#   Production:  ./legacy/expand_to_all_cpgs.trio.sh
+#   Dev mode:    ./legacy/expand_to_all_cpgs.trio.sh --dev-dir trio_dev_data
 
 source src/util/logging.sh
 

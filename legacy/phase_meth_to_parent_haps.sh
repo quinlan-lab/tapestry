@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Archived site-specific wrapper; see legacy/README.md.
 # Run from the repository root. Current workflows use main.nf.
 
 # Usage:
-#   Production:        ./docs/legacy_shell/phase_meth_to_parent_haps.sh
-#   Dev mode:          ./docs/legacy_shell/phase_meth_to_parent_haps.sh --dev-dir trio_dev_data
-#   Skip methylation:  ./docs/legacy_shell/phase_meth_to_parent_haps.sh --skip-methylation
+#   Production:        ./legacy/phase_meth_to_parent_haps.sh
+#   Dev mode:          ./legacy/phase_meth_to_parent_haps.sh --dev-dir trio_dev_data
+#   Skip methylation:  ./legacy/phase_meth_to_parent_haps.sh --skip-methylation
 #     (produce only hap-map blocks and bit-vector mismatch sites from the
 #      WhatsHap output; does not need aligned_bam_to_cpg_scores.sh to have run)
 

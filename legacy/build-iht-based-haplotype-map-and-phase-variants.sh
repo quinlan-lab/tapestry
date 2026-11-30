@@ -1,5 +1,5 @@
 
-# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Archived site-specific wrapper; see legacy/README.md.
 # Run from the repository root. Current workflows use main.nf.
 # https://github.com/Platinum-Pedigree-Consortium/Platinum-Pedigree-Inheritance/blob/main/HAPLOTYPING.md#building-haplotype-maps-step-one
 

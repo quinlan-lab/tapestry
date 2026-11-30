@@ -1,5 +1,5 @@
 
-# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Archived site-specific wrapper; see legacy/README.md.
 # Run from the repository root. Current workflows use main.nf.
 # INPUT DIRS 
 read_phased_dir='/scratch/ucgd/lustre-labs/quinlan/data-shared/read-backed-phasing' # output dir of hiphase
