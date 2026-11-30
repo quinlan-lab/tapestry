@@ -2,8 +2,11 @@
 
 Trace PacBio HiFi CpG methylation to parental and founder haplotypes.
 Both Nextflow workflows use one published container image.
-The original shell wrappers are archived under [`legacy/`](legacy/);
-see the [replacement map and retained capabilities](legacy/README.md#status-and-nextflow-replacements).
+Historical scripts and notebooks are archived under [`legacy/`](legacy/);
+see its [README](legacy/README.md) for replacements and limitations.
+
+Nextflow orchestrates the maintained Python commands and shared modules in
+[`src/`](src/README.md).
 
 | Workflow | Inputs | Command |
 |---|---|---|
@@ -54,8 +57,8 @@ docker build --platform linux/amd64 -t tapestry:dev .
 The [Dockerfile](Dockerfile) and [requirements.txt](requirements.txt) pin the
 shared runtime dependencies; samtools and pb-CpG-tools archives are SHA-256
 checked. Without a container profile, provide these tools and Python dependencies
-on each worker's `PATH`. For local notebooks, figures, IGV serving, or legacy
-scripts, see the [dependency guide](docs/dependencies.md).
+on each worker's `PATH`. For local development dependencies, see the
+[dependency guide](docs/dependencies.md).
 
 </details>
 
@@ -113,12 +116,12 @@ CG dinucleotide; BigWigs span the cytosine base and use a 0–1 scale.
 <summary><h3>Trio output column definitions</h3></summary>
 
 BED coordinates are zero-based, half-open. Read each file's header for its
-emitted columns and metadata. This reference also includes legacy shell
-count-methylation fields, which the Nextflow trio table omits.
+emitted columns and metadata. The trio table contains model methylation only.
 
 ### Output format of trio workflow
 
-Legacy shell BEDs include a header containing run metadata and column headings. The `##source=` line records the script path followed by `with args` and a dictionary of the command-line arguments passed to `src/expand_to_all_cpgs_trio.py`. The final header line lists the column names in the form "#col1 col2 col3...".
+The BED header includes run metadata in `##source=` and column names on the
+final `#chrom` line.
 
 Column | Definition
 :--- | :---
@@ -126,30 +129,21 @@ chrom | chromosome on which CpG site is found
 start_cpg | start coordinate of CpG dinucleotide
 end_cpg | end coordinate of CpG dinucleotide
 total_read_count_kid | total number of HiFi reads overlapping CpG site in the kid
-methylation_level_kid_count | count-based unphased methylation level in the kid
 methylation_level_kid_model | model-based unphased methylation level in the kid
 total_read_count_dad | total number of HiFi reads overlapping CpG site in dad
-methylation_level_dad_count | count-based unphased methylation level in dad
 methylation_level_dad_model | model-based unphased methylation level in dad
 total_read_count_mom | total number of HiFi reads overlapping CpG site in mom
-methylation_level_mom_count | count-based unphased methylation level in mom
 methylation_level_mom_model | model-based unphased methylation level in mom
 total_read_count_kid_pat | number of reads from the kid's paternal haplotype
-methylation_level_kid_pat_count | count-based methylation level on the kid's paternal haplotype
 total_read_count_kid_mat | number of reads from the kid's maternal haplotype
-methylation_level_kid_mat_count | count-based methylation level on the kid's maternal haplotype
 methylation_level_kid_pat_model | model-based methylation level on the kid's paternal haplotype
 methylation_level_kid_mat_model | model-based methylation level on the kid's maternal haplotype
 total_read_count_dad_A | number of reads from dad's haplotype A (hap1)
-methylation_level_dad_A_count | count-based methylation level on dad's haplotype A
 total_read_count_dad_B | number of reads from dad's haplotype B (hap2)
-methylation_level_dad_B_count | count-based methylation level on dad's haplotype B
 methylation_level_dad_A_model | model-based methylation level on dad's haplotype A
 methylation_level_dad_B_model | model-based methylation level on dad's haplotype B
 total_read_count_mom_C | number of reads from mom's haplotype C (hap1)
-methylation_level_mom_C_count | count-based methylation level on mom's haplotype C
 total_read_count_mom_D | number of reads from mom's haplotype D (hap2)
-methylation_level_mom_D_count | count-based methylation level on mom's haplotype D
 methylation_level_mom_C_model | model-based methylation level on mom's haplotype C
 methylation_level_mom_D_model | model-based methylation level on mom's haplotype D
 start_hap_map_block_pat | start of the paternal hap-map block
@@ -232,8 +226,7 @@ model measurements remain available. Original joint-call SNVs, including those
 excluded from phasing, annotate allele-specific CpGs. No count measurement is
 created. Reference CpGs and sample-only combined CpGs are retained, including
 uncovered sites. A region restricts final CpGs by cytosine coordinate; annotation
-also includes the following G base. As in the legacy trio table, final intervals
-span the CG dinucleotide; BigWigs span the cytosine base and use a 0–1 scale.
+also includes the following G base. Final intervals span the CG dinucleotide; BigWigs span the cytosine base and use a 0–1 scale.
 
 </details>
 
@@ -326,14 +319,13 @@ their non-null values agree; conflicts fail.
 <summary><h3>Pedigree output column definitions</h3></summary>
 
 BED coordinates are zero-based, half-open. Read each file's header for its
-emitted columns and metadata. This reference also covers legacy shell outputs.
-The model-only Nextflow pedigree table retains count fields as nulls and names
-its configurable mismatch-proximity flag `cpg_is_within_mismatch_window`.
+emitted columns and metadata. The pedigree table contains model methylation;
+count measurement fields are retained as nulls.
 
 ### Output format of pedigree workflow
 
-The BED header records the script and arguments in `##source=` and lists column
-names on the final `#chrom` line. BED coordinates are zero-based, half-open.
+The BED header records run metadata in `##` lines and column names on the final
+`#chrom` line. BED coordinates are zero-based, half-open.
 
 Definitions of column headings:
 
@@ -343,7 +335,7 @@ chrom | chromosome on which CpG site is found
 start_cpg | start coordinate of CpG dinucleotide
 end_cpg | end coordinate of CpG dinucleotide
 total_read_count | total number of HiFi reads overlapping CpG site
-methylation_level_count | methylation level: fraction of reads that are methylated (inferred from sequencing kinetics) at given CpG site, c.f., https://github.com/PacificBiosciences/pb-CpG-tools?tab=readme-ov-file#output-modes-and-option-details
+methylation_level_count | null; count methylation is not computed
 methylation_level_model | methylation level: neural network maps sequencing kinetics at multiple CpG sites to methylation probability at a central CpG site, c.f., "Methods" section of https://www.pacb.com/wp-content/uploads/poster_saunders.pdf
 start_hap_map_block | start of hap-map block (a genomic interval in which parental phasing of reads can be performed)
 end_hap_map_block | end of hap-map block
@@ -353,11 +345,11 @@ total_read_count_pat | number of reads from the (deduced) paternal haplotype
 total_read_count_mat | number of reads from the (deduced) maternal haplotype
 founder_haplotype_pat | a label indicating which of the haplotypes in a founder of the pedigree the paternal haplotype in the given individual was descended from
 founder_haplotype_mat | a similar label corresponding to the maternal haplotype of the sample
-methylation_level_pat_count | count-based methylation level on the paternal haplotype (fraction of paternal reads that are methylated)
-methylation_level_mat_count | count-based methylation level on the maternal haplotype (fraction of maternal reads that are methylated)
+methylation_level_pat_count | null; paternal count methylation is not computed
+methylation_level_mat_count | null; maternal count methylation is not computed
 methylation_level_pat_model | model-based methylation level on the paternal haplotype (deep-learning estimated methylation using only the paternal reads)
 methylation_level_mat_model | model-based methylation level on the maternal haplotype (deep-learning estimated methylation using only the maternal reads)
-cpg_is_within_50bp_of_mismatch_site | is the given CpG site within 50bp of a heterozygous site at which the read-based and inheritance-based bit vectors (allele sequences corresponding to each haplotype) are mismatched
+cpg_is_within_mismatch_window | whether the CpG is within `--mismatch-window-bp` of a read-backed/inheritance bit-vector mismatch
 cpg_overlaps_at_least_one_snv | does the CpG dinucleotide overlap an SNV?
 snv_genotypes | are the SNVs (if any) that overlap CpG dinucleotide `hom` or `het`?
 cpg_is_allele_specific | does the CpG dinucleotide appear in the reads corresponding to one haplotype, but not the reads of the other haplotype?
@@ -398,8 +390,8 @@ inheritance of methylation state.
   and [Kronenberg et al. (2024 preprint)](https://www.biorxiv.org/content/10.1101/2024.10.02.616333v1.full.pdf)
   phase variants using inheritance vectors. They infer those vectors with Merlin
   and an HMM, respectively, rather than `gtg-ped-map`.
-- [Supporting documentation](docs/README.md): legacy shell workflows, the
-  pedigree diagram, WhatsHap evidence, and human review records.
+- [Supporting documentation](docs/README.md): the pedigree diagram, WhatsHap
+  evidence, and human review records.
 - [Wiki](wiki/): scientific walkthroughs.
 - [Analysis index](analysis/README.md): reproducible experiments and figures.
 - [Roadmap](ROADMAP.md) and [completed work](completed.md): release gates,

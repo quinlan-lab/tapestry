@@ -1,7 +1,7 @@
 
 # Archived site-specific wrapper; see legacy/README.md.
 # Run from the repository root. Current workflows use main.nf.
-export PYTHONPATH="src/util" 
+export PYTHONPATH="src:src/util"
 
 # INPUT DIRS 
 reference="/scratch/ucgd/lustre-labs/quinlan/data-shared/constraint-tools/reference/grch38/hg38.analysisSet.fa" # /scratch/ucgd/lustre-labs/quinlan/u6018199/constraint-tools/download-process-data/download-reference-grch38.sh
@@ -17,15 +17,15 @@ mkdir -p ${output_dir}
 echo "Writing all CpG sites in reference genome to '${output_dir}' ..." 
 
 # OUTPUT FILE
-bed_all_cpgs_in_reference="${output_dir}/all_cpg_sites_in_reference.bed" # output of src/write_all_cpgs_in_reference.py
+bed_all_cpgs_in_reference="${output_dir}/all_cpg_sites_in_reference.bed" # output of legacy/src/write_all_cpgs_in_reference.py
 
-python -m memory_profiler src/write_all_cpgs_in_reference.py \
+python -m memory_profiler legacy/src/write_all_cpgs_in_reference.py \
 	--reference ${reference} \
 	--bed_all_cpgs_in_reference ${bed_all_cpgs_in_reference} \
 	> ${output_dir}/write_all_cpgs_in_reference.log 2>&1
 
 # TODO: use a ped file to get the prefixes for non-founder individuals in the pedigree
-prefixes=$(python src/util/get_palladium_prefixes.py)
+prefixes=$(python legacy/src/util/get_palladium_prefixes.py)
 echo "Done loading prefixes..."
 
 # prefixes="200081" # TESTING
@@ -47,7 +47,7 @@ for prefix in $prefixes; do
 
 	# set POLARS_VERBOSE=1 to get verbose output from polars 
 	# Note: Do not use nohup to run multiple of these processes at once on a machine because this process takes up about 35Gb of memory at peak per sample
-    python src/expand_to_all_cpgs.py \
+    python legacy/src/expand_to_all_cpgs.py \
 		--bed_all_cpgs_in_reference ${bed_all_cpgs_in_reference} \
         --bed_meth_founder_phased ${bed_meth_founder_phased} \
         --bed_meth_count_unphased ${bed_meth_count_unphased} \

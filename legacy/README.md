@@ -30,7 +30,7 @@ parity work tracked in [ROADMAP.md](../ROADMAP.md).
 parental maps. Its work previously spanned the methylation-assignment part of
 `src/phase_meth_to_parent_haps.py` (launched by `phase_meth_to_parent_haps.sh`)
 and the expansion/publication work in `src/expand_to_all_cpgs_trio.py` (launched
-by `expand_to_all_cpgs.trio.sh`, which also ran `src/write_all_cpgs_in_reference.py`).
+by `expand_to_all_cpgs.trio.sh`, which also ran `legacy/src/write_all_cpgs_in_reference.py`).
 It performs those tasks per chromosome/target and writes model-only outputs.
 
 **Those Python modules are still active dependencies.** The new driver imports
@@ -51,9 +51,39 @@ Python implementations must not be removed merely because the wrappers moved.
 | [`expand_to_all_cpgs.sh`](./expand_to_all_cpgs.sh) | `GENERATE_REFERENCE_CPGS` and `EXPAND_MODEL_TO_ALL_CPGS`, using `src/generate_reference_cpgs.py` and `src/expand_model_to_all_cpgs.py`. |
 
 The generic pedigree path adds contract validation, provenance, summaries, and a
-results manifest. It does not invoke the old `src/expand_to_all_cpgs.py` CLI.
-That legacy expansion code remains useful as a historical/count-mode reference;
-its removal would be a separate dependency and parity audit.
+results manifest. It does not invoke the old `legacy/src/expand_to_all_cpgs.py` CLI.
+That legacy expansion code is archived as a historical/count-mode reference.
+
+### Archived Python and notebooks
+
+`legacy/src/` preserves code with no imports or command calls from the current
+Nextflow workflows or their Python dependencies:
+
+| Archived source | Current replacement or purpose |
+|---|---|
+| `expand_to_all_cpgs.py` | Pedigree model publication uses `src/expand_model_to_all_cpgs.py`; retain the old count/model implementation for historical parity work. |
+| `write_all_cpgs_in_reference.py` | Pedigree reference generation uses `src/generate_reference_cpgs.py`; trio publication generates CpGs in `src/trio_model_methylation.py`. |
+| `util/get_id_to_paths.py`, `util/get_palladium_prefixes.py` | Historical CEPH/Palladium sample lookup used by archived wrappers. |
+| `util/inspect_hifi_kinetics.py`, `util/print_fraction_cpg_sites.py` | Site-specific BAM inspection and log summaries. |
+| `*.ipynb`, `images/` | Historical exploratory notebooks and their local figures. |
+
+Run archived shell wrappers from the repository root. For the relocated Python
+commands that use maintained modules, set `PYTHONPATH=src:src/util`, for example:
+
+```bash
+PYTHONPATH=src:src/util .venv/bin/python -m memory_profiler \
+  legacy/src/write_all_cpgs_in_reference.py --help
+```
+
+These profiling commands require the development environment from
+`requirements-dev.txt`, including `memory-profiler`; the model-only pipeline
+container does not include that legacy dependency.
+
+The notebooks retain historical outputs and site-specific inputs; launch their
+kernel from `legacy/src/` to preserve local figure paths. The two notebooks with
+relative repository discovery now account for that location. Archiving does not
+establish compatibility with current fixtures or tools. No scientific functions
+were removed from the maintained modules listed in [src/README.md](../src/README.md).
 
 ### Archived diagnostic and figure drivers
 
@@ -176,11 +206,39 @@ BigWigs for visualization in IGV:
 
 ### Step 4 of pedigree workflow: Expanding the dataset to include all CpG sites in the reference and the sample genome, and to include unphased DNA methylation, and to flag CpGs as "allele-specific"
 
-We would like to be aware of the existence of all CpG sites in the reference genome, irrespective of whether phased or unphased methylation levels are reported for those sites. Additionally, DNA methylation levels are computed at all CpG sites in the sample's haplotypes, even if those CpG sites are not in the reference genome (an example of a variant "creating" a CpG site in the sample). Conversely, CpG sites can be destroyed by mutation, and therefore a methylation level is not reported at that site on the corresponding haplotype. We call such CpG sites "allele-specific". Finally, this step of the workflow reports various QC statistics, e.g., the percentage of CpG sites (in reference and sample genomes, and on phasable chromosomes) at which count-based methylation is phased to at least one parental haplotype. See `https://github.com/quinlan-lab/tapestry/blob/main/src/expand_to_all_cpgs.200081.ipynb` for examples of all these things.
+We would like to be aware of the existence of all CpG sites in the reference genome, irrespective of whether phased or unphased methylation levels are reported for those sites. Additionally, DNA methylation levels are computed at all CpG sites in the sample's haplotypes, even if those CpG sites are not in the reference genome (an example of a variant "creating" a CpG site in the sample). Conversely, CpG sites can be destroyed by mutation, and therefore a methylation level is not reported at that site on the corresponding haplotype. We call such CpG sites "allele-specific". Finally, this step of the workflow reports various QC statistics, e.g., the percentage of CpG sites (in reference and sample genomes, and on phasable chromosomes) at which count-based methylation is phased to at least one parental haplotype. See `https://github.com/quinlan-lab/tapestry/blob/main/legacy/src/expand_to_all_cpgs.200081.ipynb` for examples of all these things.
 
 ### Output format of pedigree workflow
 
-See the [pedigree column definitions](../README.md#output-format-of-pedigree-workflow).
+The BED header records the script and arguments in `##source=` and lists column
+names on the final `#chrom` line. BED coordinates are zero-based, half-open.
+
+Definitions of column headings:
+
+Column | Definition
+:--- | :---
+chrom | chromosome on which CpG site is found
+start_cpg | start coordinate of CpG dinucleotide
+end_cpg | end coordinate of CpG dinucleotide
+total_read_count | total number of HiFi reads overlapping CpG site
+methylation_level_count | methylation level: fraction of reads that are methylated (inferred from sequencing kinetics) at given CpG site, c.f., https://github.com/PacificBiosciences/pb-CpG-tools?tab=readme-ov-file#output-modes-and-option-details
+methylation_level_model | methylation level: neural network maps sequencing kinetics at multiple CpG sites to methylation probability at a central CpG site, c.f., "Methods" section of https://www.pacb.com/wp-content/uploads/poster_saunders.pdf
+start_hap_map_block | start of hap-map block (a genomic interval in which parental phasing of reads can be performed)
+end_hap_map_block | end of hap-map block
+haplotype_concordance_in_hap_map_block | the degree of similarity (on a scale of 0 to 1, with 1 representing perfect similarity) of the bit vectors: sequences of alleles observed at heterozygous sites on haplotypes inferred by read-backed vs inheritance-backed phasing
+num_het_SNVs_in_hap_map_block | number of heterozygous sites in the given hap-map block
+total_read_count_pat | number of reads from the (deduced) paternal haplotype
+total_read_count_mat | number of reads from the (deduced) maternal haplotype
+founder_haplotype_pat | a label indicating which of the haplotypes in a founder of the pedigree the paternal haplotype in the given individual was descended from
+founder_haplotype_mat | a similar label corresponding to the maternal haplotype of the sample
+methylation_level_pat_count | count-based methylation level on the paternal haplotype (fraction of paternal reads that are methylated)
+methylation_level_mat_count | count-based methylation level on the maternal haplotype (fraction of maternal reads that are methylated)
+methylation_level_pat_model | model-based methylation level on the paternal haplotype (deep-learning estimated methylation using only the paternal reads)
+methylation_level_mat_model | model-based methylation level on the maternal haplotype (deep-learning estimated methylation using only the maternal reads)
+cpg_is_within_50bp_of_mismatch_site | is the given CpG site within 50bp of a heterozygous site at which the read-based and inheritance-based bit vectors (allele sequences corresponding to each haplotype) are mismatched
+cpg_overlaps_at_least_one_snv | does the CpG dinucleotide overlap an SNV?
+snv_genotypes | are the SNVs (if any) that overlap CpG dinucleotide `hom` or `het`?
+cpg_is_allele_specific | does the CpG dinucleotide appear in the reads corresponding to one haplotype, but not the reads of the other haplotype?
 
 ## Legacy trio shell workflow
 
@@ -220,7 +278,7 @@ mismatch sites in BED and indexed VCF formats.
 1. Phase variants using pedMEC-based trio phasing with the `run-whatshap.sh` script.
 2. Use `aligned_bam_to_cpg_scores.sh` to generate count- and model-based methylation levels from the haplotagged BAM files produced in step 1, for each trio member (kid, dad, and mom).
 3. Phase count- and model-based methylation data in kid to parental haplotypes (A/B in dad, C/D in mom) using the `phase_meth_to_parent_haps.sh` script, which uses the data produced in steps 1 and 2.
-4. Use `expand_to_all_cpgs.trio.sh` to generalize tapestry's output to include all CpG sites in the reference and sample genomes, unphased count- and model-based methylation levels (for all three trio members, where available), and unphased bigwig files for IGV visualization. This step also uses heterozygous SNVs to flag CpG sites that are "allele-specific" for each family member individually. Uses output of steps 2 and 3. See `https://github.com/quinlan-lab/tapestry/blob/main/src/expand_to_all_cpgs.trio.ipynb` for examples.
+4. Use `expand_to_all_cpgs.trio.sh` to generalize tapestry's output to include all CpG sites in the reference and sample genomes, unphased count- and model-based methylation levels (for all three trio members, where available), and unphased bigwig files for IGV visualization. This step also uses heterozygous SNVs to flag CpG sites that are "allele-specific" for each family member individually. Uses output of steps 2 and 3. See `https://github.com/quinlan-lab/tapestry/blob/main/legacy/src/expand_to_all_cpgs.trio.ipynb` for examples.
 
 ### Step 3 of trio workflow: Phasing count- and model-based DNA methylation in kid to parental haplotypes
 
@@ -250,7 +308,59 @@ Informative example of allele-specific methylation resulting from a SNP in the t
 
 ### Output format of trio workflow
 
-See the [trio column definitions](../README.md#output-format-of-trio-workflow).
+Legacy shell BEDs include a header containing run metadata and column headings. The `##source=` line records the script path followed by `with args` and a dictionary of the command-line arguments passed to `src/expand_to_all_cpgs_trio.py`. The final header line lists the column names in the form "#col1 col2 col3...".
+
+Column | Definition
+:--- | :---
+chrom | chromosome on which CpG site is found
+start_cpg | start coordinate of CpG dinucleotide
+end_cpg | end coordinate of CpG dinucleotide
+total_read_count_kid | total number of HiFi reads overlapping CpG site in the kid
+methylation_level_kid_count | count-based unphased methylation level in the kid
+methylation_level_kid_model | model-based unphased methylation level in the kid
+total_read_count_dad | total number of HiFi reads overlapping CpG site in dad
+methylation_level_dad_count | count-based unphased methylation level in dad
+methylation_level_dad_model | model-based unphased methylation level in dad
+total_read_count_mom | total number of HiFi reads overlapping CpG site in mom
+methylation_level_mom_count | count-based unphased methylation level in mom
+methylation_level_mom_model | model-based unphased methylation level in mom
+total_read_count_kid_pat | number of reads from the kid's paternal haplotype
+methylation_level_kid_pat_count | count-based methylation level on the kid's paternal haplotype
+total_read_count_kid_mat | number of reads from the kid's maternal haplotype
+methylation_level_kid_mat_count | count-based methylation level on the kid's maternal haplotype
+methylation_level_kid_pat_model | model-based methylation level on the kid's paternal haplotype
+methylation_level_kid_mat_model | model-based methylation level on the kid's maternal haplotype
+total_read_count_dad_A | number of reads from dad's haplotype A (hap1)
+methylation_level_dad_A_count | count-based methylation level on dad's haplotype A
+total_read_count_dad_B | number of reads from dad's haplotype B (hap2)
+methylation_level_dad_B_count | count-based methylation level on dad's haplotype B
+methylation_level_dad_A_model | model-based methylation level on dad's haplotype A
+methylation_level_dad_B_model | model-based methylation level on dad's haplotype B
+total_read_count_mom_C | number of reads from mom's haplotype C (hap1)
+methylation_level_mom_C_count | count-based methylation level on mom's haplotype C
+total_read_count_mom_D | number of reads from mom's haplotype D (hap2)
+methylation_level_mom_D_count | count-based methylation level on mom's haplotype D
+methylation_level_mom_C_model | model-based methylation level on mom's haplotype C
+methylation_level_mom_D_model | model-based methylation level on mom's haplotype D
+start_hap_map_block_pat | start of the paternal hap-map block
+end_hap_map_block_pat | end of the paternal hap-map block
+paternal_haplotype | which of dad's haplotypes (A or B) corresponds to the kid's paternal haplotype in this block
+paternal_concordance | bit-vector concordance between the kid's paternal allele sequence and dad's assigned haplotype (A or B) over the het SNVs in the paternal hap-map block. Both vectors come from the same `whatshap phase --ped` run. The assigned haplotype is defined as whichever of dad's two haplotypes gives the higher concordance, so the value lies in `[0.5, 1.0]` by construction
+num_het_SNVs_in_dad | number of heterozygous sites in dad within the paternal hap-map block
+start_hap_map_block_mat | start of the maternal hap-map block
+end_hap_map_block_mat | end of the maternal hap-map block
+maternal_haplotype | which of mom's haplotypes (C or D) corresponds to the kid's maternal haplotype in this block
+maternal_concordance | bit-vector concordance between the kid's maternal allele sequence and mom's assigned haplotype (C or D) over the het SNVs in the maternal hap-map block. Both vectors come from the same `whatshap phase --ped` run. The assigned haplotype is defined as whichever of mom's two haplotypes gives the higher concordance, so the value lies in `[0.5, 1.0]` by construction
+num_het_SNVs_in_mom | number of heterozygous sites in mom within the maternal hap-map block
+cpg_is_within_50bp_of_mismatch_site_pat | is the CpG site within 50bp of a het SNV in dad at which the kid's paternal allele disagrees with dad's assigned haplotype (a within-pedMEC bit-vector mismatch on the paternal side)
+cpg_is_within_50bp_of_mismatch_site_mat | is the CpG site within 50bp of a het SNV in mom at which the kid's maternal allele disagrees with mom's assigned haplotype (a within-pedMEC bit-vector mismatch on the maternal side)
+cpg_overlaps_at_least_one_snv | does the CpG dinucleotide overlap an SNV?
+snv_genotypes_kid | are the SNVs (if any) that overlap the CpG dinucleotide `hom` or `het` in the kid?
+cpg_is_allele_specific_kid | does the CpG dinucleotide appear in the reads of only one haplotype in the kid?
+snv_genotypes_dad | are the SNVs (if any) that overlap the CpG dinucleotide `hom` or `het` in dad?
+cpg_is_allele_specific_dad | does the CpG dinucleotide appear in the reads of only one haplotype in dad?
+snv_genotypes_mom | are the SNVs (if any) that overlap the CpG dinucleotide `hom` or `het` in mom?
+cpg_is_allele_specific_mom | does the CpG dinucleotide appear in the reads of only one haplotype in mom?
 
 ### Trio dev data
 

@@ -69,9 +69,9 @@ mkdir -p ${output_dir}
 log_info "Writing all CpG sites in reference genome to '${output_dir}' ..."
 
 # OUTPUT FILE
-bed_all_cpgs_in_reference="${output_dir}/all_cpg_sites_in_reference.bed" # output of src/write_all_cpgs_in_reference.py
+bed_all_cpgs_in_reference="${output_dir}/all_cpg_sites_in_reference.bed" # output of legacy/src/write_all_cpgs_in_reference.py
 
-python -m memory_profiler src/write_all_cpgs_in_reference.py \
+python -m memory_profiler legacy/src/write_all_cpgs_in_reference.py \
 	--reference ${reference} \
 	--bed_all_cpgs_in_reference ${bed_all_cpgs_in_reference} \
 	> ${output_dir}/write_all_cpgs_in_reference.log 2>&1

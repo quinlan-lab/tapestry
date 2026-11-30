@@ -53,7 +53,7 @@ repository uses, not of other projects installed in the previous environment.
 | aiohttp | `serve_data_for_igv.py` |
 | CairoSVG | SVG-to-PDF conversion in `manuscript/fig1.py`; missing from the old requirements file |
 | memory-profiler | Legacy all-CpG scripts and shell profiling commands |
-| openpyxl | Excel inputs read through pandas in `src/util/get_id_to_paths.py` |
+| openpyxl | Excel inputs read through pandas in `legacy/src/util/get_id_to_paths.py` |
 | Pillow | Raster-image work in `wiki/motivation/trio_discovery.py`; version 13.0.0 matches the existing container |
 | Jupyter, JupyterLab, Notebook, ipykernel, nbconvert, ipywidgets | Opening, executing, and exporting the checked-in notebooks |
 

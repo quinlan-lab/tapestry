@@ -56,7 +56,7 @@ but use different phasing sources. Their eight wrappers are archived in
    Reconciles read-backed and inheritance-backed phase, builds haplotype-map
    blocks, records mismatch sites, and re-labels hap1/hap2 methylation with
    parental and founder haplotypes.
-5. `legacy/expand_to_all_cpgs.sh` → `src/expand_to_all_cpgs.py`. Joins phased and
+5. `legacy/expand_to_all_cpgs.sh` → `legacy/src/expand_to_all_cpgs.py`. Joins phased and
    unphased methylation to the full reference CpG set, annotates CpGs affected by
    variants, computes QC, writes final BED/BigWig.
 
@@ -117,14 +117,17 @@ paths. Fixture-preparation scripts and their shared configuration live in
   VCFs, reads indexed model BEDs, and publishes methylation chromosome by
   chromosome to bound peak memory; preserve canonical chromosome ordering and
   existing overlap multiplicity.
-- `src/expand_to_all_cpgs.py`, `src/expand_to_all_cpgs_trio.py`: final expansion,
-  variant annotation, QC, output generation.
+- `src/expand_to_all_cpgs_trio.py`: shared trio expansion, variant annotation,
+  QC, and output helpers imported by `src/trio_model_methylation.py`; its
+  historical CLI remains available to the archived wrapper.
 - `src/get_meth_hap1_hap2.py`: combines hap1/hap2 pb-CpG-tools BEDs.
-- `src/write_all_cpgs_in_reference.py`: enumerates reference CpGs.
 - `src/util/`: shared BED/VCF I/O, hap-map output, sorting/indexing, logging
   (`logging.sh` for shell, `logging_util.py` for Python), phase helpers,
   diagnostics.
 - `legacy/*.sh`: archived site-specific pipeline wrappers and diagnostic/figure drivers.
+- `legacy/src/`: superseded pedigree expansion and reference-CpG commands,
+  site-specific sample/diagnostic utilities, and historical notebooks with figures.
+  See `src/README.md` for the maintained commands and shared dependencies.
 - `trio_dev_data/scripts/*.sh`: fixture preparation and shared configuration.
 - `tests/`: unit and regression coverage for validation, normalization,
   inheritance, phasing, all-CpG publication, and nested phase-set handling;

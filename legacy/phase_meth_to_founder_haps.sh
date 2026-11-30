@@ -15,7 +15,7 @@ regions="chr1,chr2,chr3,chr4,chr5,chr6,chr7,chr8,chr9,chr10,chr11,chr12,chr13,ch
 mkdir -p ${output_dir}
 
 # TODO: use a ped file to get the prefixes for non-founder individuals in the pedigree
-prefixes=$(python src/util/get_palladium_prefixes.py) 
+prefixes=$(python legacy/src/util/get_palladium_prefixes.py)
 echo "Done loading prefixes..."
 
 # prefixes="200081" # TESTING

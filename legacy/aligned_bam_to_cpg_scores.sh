@@ -92,7 +92,7 @@ else
     base_output_dir="/scratch/ucgd/lustre-labs/quinlan/data-shared/dna-methylation"
 
     echo "Getting Palladium prefixes..."
-    prefixes=$(python src/util/get_palladium_prefixes.py)
+    prefixes=$(python legacy/src/util/get_palladium_prefixes.py)
     echo "... Got prefixes"
 
     for mode in "model" "count"; do
