@@ -8,8 +8,9 @@ usage() {
 }
 if [[ $# == 1 && ( $1 == -h || $1 == --help ) ]]; then usage; exit 0; fi
 if [[ $# != 1 || -z $1 || $1 == -* || $1 == / ]]; then usage >&2; exit 1; fi
-repo_dir=$(cd "$(dirname "$0")" && pwd)
-source "$repo_dir/trio_dev_data_config.sh"
+script_dir=$(cd "$(dirname "$0")" && pwd)
+repo_dir=$(cd "$script_dir/../.." && pwd)
+source "$script_dir/trio_dev_data_config.sh"
 source "$repo_dir/src/util/logging.sh"
 source "$repo_dir/src/util/trio_ped.sh"
 dev_dir="${1%/}"

@@ -62,4 +62,4 @@ if [[ -e "$DEV_DIR/input" || -e "$DEV_DIR/output" ]]; then
     echo "Previous fixture archived: $archive"
 fi
 mv "$staging" "$DEV_DIR/input"
-echo "Fixture ready. Run ./trio_dev_data_get_ref.sh '$DEV_DIR', then follow the Nextflow trio command in README.md with these inputs"
+echo "Fixture ready. Run ./trio_dev_data/scripts/trio_dev_data_get_ref.sh '$DEV_DIR', then follow the Nextflow trio command in README.md with these inputs"

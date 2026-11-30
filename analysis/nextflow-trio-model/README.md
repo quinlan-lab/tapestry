@@ -66,7 +66,7 @@ environment. The checked-in indexed BAMs and joint VCF are inputs. Prepare the
 reference once:
 
 ```bash
-./trio_dev_data_get_ref.sh trio_dev_data
+./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data
 ./analysis/nextflow-trio-model/reproduce.sh
 ```
 

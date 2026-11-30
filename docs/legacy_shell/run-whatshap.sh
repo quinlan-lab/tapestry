@@ -62,7 +62,7 @@ if [ -n "$DEV_DIR" ]; then
     vcf_joint_called="${DEV_DIR}/input/CEPH-1463.joint.GRCh38.deepvariant.glnexus.vcf.gz"
 	bam_input_dir="${DEV_DIR}/input"
 
-    source ./trio_dev_data_config.sh
+    source ./trio_dev_data/scripts/trio_dev_data_config.sh
     dev_chrom="${DEV_REGION%%:*}"
     reference="${DEV_DIR}/input/${dev_chrom}.fa"
 
@@ -75,7 +75,7 @@ if [ -n "$DEV_DIR" ]; then
 
     # Fail fast if dev data doesn't exist
     if [ ! -f "$vcf_joint_called" ]; then
-        log_error "Dev VCF not found. Did you run trio_dev_data_create.sh?"
+        log_error "Dev VCF not found. Did you run trio_dev_data/scripts/trio_dev_data_create.sh?"
         exit 1
     fi
 fi

@@ -110,7 +110,7 @@ jobs:
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
             --volume "${GITHUB_WORKSPACE}:/work" --workdir /work \
-            tapestry:ci bash ./trio_dev_data_get_ref.sh trio_dev_data
+            tapestry:ci bash ./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data
           tests/run_nextflow_trio_smoke.sh
 
       - name: Upload workflow diagnostics

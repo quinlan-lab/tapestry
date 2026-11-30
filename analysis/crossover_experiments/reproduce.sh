@@ -16,7 +16,7 @@ python=.venv/bin/python
 whatshap=.venv/bin/whatshap
 [[ "$("$whatshap" --version)" == 2.8 ]] || { echo "Install WhatsHap 2.8 in .venv" >&2; exit 1; }
 export PYTHONPATH=src:src/util
-source trio_dev_data_config.sh
+source trio_dev_data/scripts/trio_dev_data_config.sh
 source src/util/logging.sh
 source src/util/trio_ped.sh
 

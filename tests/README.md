@@ -12,7 +12,7 @@ Prepare the checked-in chr22 fixture's reference once:
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" \
   -v "$PWD:/work" -w /work ghcr.io/quinlan-lab/tapestry:dev \
-  bash ./trio_dev_data_get_ref.sh trio_dev_data
+  bash ./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data
 ```
 
 Run the trio workflow and check crossover-distance boundaries, haplotype

@@ -56,7 +56,7 @@ if [ -n "$DEV_DIR" ]; then
     meth_model_pedmec_phased_dir="${meth_dir}/CEPH1463.GRCh38.hifi.model.pedmec-phased" # output dir of aligned_bam_to_cpg_scores (containing model-based unphased meth)
 
     # Use dev chromosome reference so that write_all_cpgs_in_reference.py only outputs CpGs on that chromosome
-    source ./trio_dev_data_config.sh
+    source ./trio_dev_data/scripts/trio_dev_data_config.sh
     dev_chrom="${DEV_REGION%%:*}"
     reference="${DEV_DIR}/input/${dev_chrom}.fa"
 

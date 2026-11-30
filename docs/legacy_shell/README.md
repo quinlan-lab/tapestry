@@ -57,8 +57,8 @@ its removal would be a separate dependency and parity audit.
 
 ### Scripts kept outside the archive
 
-- `trio_dev_data_config.sh`, `trio_dev_data_create.sh`,
-  `trio_dev_data_get_ref.sh`, and `trio_dev_data_create_pedigree.sh` prepare or
+- `trio_dev_data/scripts/trio_dev_data_config.sh`, `trio_dev_data/scripts/trio_dev_data_create.sh`,
+  `trio_dev_data/scripts/trio_dev_data_get_ref.sh`, and `trio_dev_data/scripts/trio_dev_data_create_pedigree.sh` prepare or
   describe fixtures. The reference downloader is used by current CI and trio
   smoke tests; the config is also used by the crossover analysis.
 - `tests/run_nextflow_*.sh` and `analysis/*/reproduce.sh` exercise or reproduce
@@ -239,9 +239,9 @@ A small development dataset for the CEPH1463 trio can be used to test the trio w
 
 File | Description
 :--- | :---
-`trio_dev_data_config.sh` | Defines the genomic region (`DEV_REGION`) used by all other dev data scripts.
-`trio_dev_data_create.sh` | Creates the dev dataset by subsetting the production VCF and BAM files to the dev region. Run on a machine with access to the production data: `./trio_dev_data_create.sh trio_dev_data`.
-`trio_dev_data_get_ref.sh` | Downloads the reference FASTA for the dev region chromosome from UCSC. Only needs to be run once: `./trio_dev_data_get_ref.sh trio_dev_data`.
+`trio_dev_data/scripts/trio_dev_data_config.sh` | Defines the genomic region (`DEV_REGION`) used by all other dev data scripts.
+`trio_dev_data/scripts/trio_dev_data_create.sh` | Creates the dev dataset by subsetting the production VCF and BAM files to the dev region. Run on a machine with access to the production data: `./trio_dev_data/scripts/trio_dev_data_create.sh trio_dev_data`.
+`trio_dev_data/scripts/trio_dev_data_get_ref.sh` | Downloads the reference FASTA for the dev region chromosome from UCSC. Only needs to be run once: `./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data`.
 
 The checked-in trio fixture covers GRCh38 chr22:20,500,000–21,500,000.
 The [WhatsHap crossover experiments](../../analysis/crossover_experiments/README.md)
@@ -261,8 +261,8 @@ runtime. PacBio publishes a Linux x86-64 build.
 To run the trio workflow on the dev data, on CHPC:
 
 ```
-# One-time setup: download the dev-region reference FASTA (see trio_dev_data_get_ref.sh above)
-./trio_dev_data_get_ref.sh trio_dev_data
+# One-time setup: download the dev-region reference FASTA (see trio_dev_data/scripts/trio_dev_data_get_ref.sh above)
+./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data
 
 # Pipeline (pass --dev-dir trio_dev_data to each step):
 ./docs/legacy_shell/run-whatshap.sh --dev-dir trio_dev_data

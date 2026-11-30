@@ -246,7 +246,7 @@ once, then run the trio workflow:
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" \
   -v "$PWD:/work" -w /work ghcr.io/quinlan-lab/tapestry:dev \
-  bash ./trio_dev_data_get_ref.sh trio_dev_data
+  bash ./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data
 fixture=trio_dev_data/input
 nextflow run . -entry trio -profile docker \
   --ped "$fixture/trio.ped" \

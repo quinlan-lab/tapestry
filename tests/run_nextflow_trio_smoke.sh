@@ -47,7 +47,7 @@ fi
 
 fixture="$repo_root/trio_dev_data/input"
 if [[ ! -s "$fixture/chr22.fa" || ! -s "$fixture/chr22.fa.fai" ]]; then
-    echo "Prepare the chr22 reference with ./trio_dev_data_get_ref.sh trio_dev_data" >&2
+    echo "Prepare the chr22 reference with ./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data" >&2
     exit 1
 fi
 mkdir -p "$repo_root/.test-work"

@@ -74,7 +74,8 @@ but use different phasing sources. Their eight wrappers are archived in
    annotations, QC, visualization tracks.
 
 `trio_dev_data/` is a small checked-in example used by the trio `--dev-dir`
-paths; its data-creation scripts still depend on site-local source data.
+paths. Fixture-preparation scripts and their shared configuration live in
+`trio_dev_data/scripts/`; data-creation scripts still depend on site-local source data.
 
 ## Repository map
 
@@ -124,7 +125,8 @@ paths; its data-creation scripts still depend on site-local source data.
   (`logging.sh` for shell, `logging_util.py` for Python), phase helpers,
   diagnostics.
 - `docs/legacy_shell/*.sh`: archived site-specific pipeline wrappers.
-- Top-level `*.sh`: fixture preparation and standalone diagnostic/figure drivers.
+- `trio_dev_data/scripts/*.sh`: fixture preparation and shared configuration.
+- Top-level `*.sh`: standalone diagnostic/figure drivers.
 - `tests/`: unit and regression coverage for validation, normalization,
   inheritance, phasing, all-CpG publication, and nested phase-set handling;
   `tests/run_nextflow_e2e.sh` runs the informative Docker/resume fixture.

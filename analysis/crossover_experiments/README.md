@@ -72,7 +72,7 @@ directly, using aligned bases for evidence. It does not require methylation
 calling.
 
 ```bash
-./trio_dev_data_get_ref.sh trio_dev_data
+./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data
 mkdir -p .test-work/crossover-annotations
 curl -fL https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/genomicSuperDups.txt.gz \
   -o .test-work/crossover-annotations/genomicSuperDups.txt.gz
