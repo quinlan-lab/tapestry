@@ -391,6 +391,11 @@ inheritance of methylation state.
 
 ## Further reading
 
+- Prior art in genetic phasing: [Eberle et al. (2017)](https://genome.cshlp.org/content/27/1/157.full.pdf)
+  ([supplement](https://genome.cshlp.org/content/suppl/2016/11/25/gr.210500.116.DC1/Supplementary_Information.pdf))
+  and [Kronenberg et al. (2024 preprint)](https://www.biorxiv.org/content/10.1101/2024.10.02.616333v1.full.pdf)
+  phase variants using inheritance vectors. They infer those vectors with Merlin
+  and an HMM, respectively, rather than `gtg-ped-map`.
 - [Supporting documentation](docs/README.md): legacy shell workflows, the
   pedigree diagram, WhatsHap evidence, and human review records.
 - [Wiki](wiki/): scientific walkthroughs.
