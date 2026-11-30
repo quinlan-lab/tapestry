@@ -1,10 +1,13 @@
 #!/bin/bash
 
+# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Run from the repository root. Current workflows use main.nf.
+
 # Usage:
-#   Pedigree mode (default): ./aligned_bam_to_cpg_scores.sh
-#   Trio mode:                ./aligned_bam_to_cpg_scores.sh -t <kid_id> <dad_id> <mom_id>
-#   Trio mode with dev data:  ./aligned_bam_to_cpg_scores.sh -t <kid_id> <dad_id> <mom_id> --dev-dir trio_dev_data
-#   Example trio usage:       ./aligned_bam_to_cpg_scores.sh -t NA12878 NA12891 NA12892 --dev-dir trio_dev_data
+#   Pedigree mode (default): ./docs/legacy_shell/aligned_bam_to_cpg_scores.sh
+#   Trio mode:                ./docs/legacy_shell/aligned_bam_to_cpg_scores.sh -t <kid_id> <dad_id> <mom_id>
+#   Trio mode with dev data:  ./docs/legacy_shell/aligned_bam_to_cpg_scores.sh -t <kid_id> <dad_id> <mom_id> --dev-dir trio_dev_data
+#   Example trio usage:       ./docs/legacy_shell/aligned_bam_to_cpg_scores.sh -t NA12878 NA12891 NA12892 --dev-dir trio_dev_data
 
 source src/util/logging.sh
 

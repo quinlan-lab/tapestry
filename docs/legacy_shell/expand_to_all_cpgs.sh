@@ -1,3 +1,6 @@
+
+# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Run from the repository root. Current workflows use main.nf.
 export PYTHONPATH="src/util" 
 
 # INPUT DIRS 

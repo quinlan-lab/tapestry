@@ -37,37 +37,39 @@ publishes all-CpG tables, BigWigs, QC, provenance, and a results manifest. The
 generic path is GRCh38 `chr1`-`chr22` only and supports WDL v3.3.0/v3.3.1 by
 default. Other releases are rejected until they are audited and added.
 
-## Current workflows
+## Historical shell workflows
 
-The full-pedigree and trio paths share the methylation-processing concepts but
-use different phasing sources.
+The original full-pedigree and trio paths share methylation-processing concepts
+but use different phasing sources. Their eight wrappers are archived in
+`docs/legacy_shell/`; neither current Nextflow entry point invokes them. See
+`docs/legacy_shell/README.md` for the replacement map and count-mode caveats.
 
 ### Pedigree-wise
 
-1. `run-hiphase.sh` — read-backed phasing and haplotagging per sample (HiPhase).
-2. `build-iht-based-haplotype-map-and-phase-variants.sh` — `gtg-ped-map`/
+1. `docs/legacy_shell/run-hiphase.sh` — read-backed phasing and haplotagging per sample (HiPhase).
+2. `docs/legacy_shell/build-iht-based-haplotype-map-and-phase-variants.sh` — `gtg-ped-map`/
    `gtg-concordance` derive inheritance blocks and a pedigree-wide,
    inheritance-phased VCF.
-3. `aligned_bam_to_cpg_scores.sh` — pb-CpG-tools in `count` and `model` modes on
+3. `docs/legacy_shell/aligned_bam_to_cpg_scores.sh` — pb-CpG-tools in `count` and `model` modes on
    haplotagged BAMs.
-4. `phase_meth_to_founder_haps.sh` → `src/phase_meth_to_founder_haps.py`.
+4. `docs/legacy_shell/phase_meth_to_founder_haps.sh` → `src/phase_meth_to_founder_haps.py`.
    Reconciles read-backed and inheritance-backed phase, builds haplotype-map
    blocks, records mismatch sites, and re-labels hap1/hap2 methylation with
    parental and founder haplotypes.
-5. `expand_to_all_cpgs.sh` → `src/expand_to_all_cpgs.py`. Joins phased and
+5. `docs/legacy_shell/expand_to_all_cpgs.sh` → `src/expand_to_all_cpgs.py`. Joins phased and
    unphased methylation to the full reference CpG set, annotates CpGs affected by
    variants, computes QC, writes final BED/BigWig.
 
 ### Trio-wise
 
-1. `run-whatshap.sh` — pedigree-aware WhatsHap/pedMEC phasing, then haplotags
+1. `docs/legacy_shell/run-whatshap.sh` — pedigree-aware WhatsHap/pedMEC phasing, then haplotags
    child, father, mother BAMs.
-2. `aligned_bam_to_cpg_scores.sh -t ...` — count/model methylation for the three
+2. `docs/legacy_shell/aligned_bam_to_cpg_scores.sh -t ...` — count/model methylation for the three
    samples.
-3. `phase_meth_to_parent_haps.sh` → `src/phase_meth_to_parent_haps.py`. Compares
+3. `docs/legacy_shell/phase_meth_to_parent_haps.sh` → `src/phase_meth_to_parent_haps.py`. Compares
    the child's phased alleles with each parent's, builds paternal/maternal
    haplotype maps, assigns methylation to parent haplotypes.
-4. `expand_to_all_cpgs.trio.sh` → `src/expand_to_all_cpgs_trio.py`. Adds all
+4. `docs/legacy_shell/expand_to_all_cpgs.trio.sh` → `src/expand_to_all_cpgs_trio.py`. Adds all
    reference/sample CpGs, per-member unphased methylation, allele-specific
    annotations, QC, visualization tracks.
 
@@ -121,7 +123,8 @@ paths; its data-creation scripts still depend on site-local source data.
 - `src/util/`: shared BED/VCF I/O, hap-map output, sorting/indexing, logging
   (`logging.sh` for shell, `logging_util.py` for Python), phase helpers,
   diagnostics.
-- Top-level `*.sh`: current end-to-end orchestration and deployment settings.
+- `docs/legacy_shell/*.sh`: archived site-specific pipeline wrappers.
+- Top-level `*.sh`: fixture preparation and standalone diagnostic/figure drivers.
 - `tests/`: unit and regression coverage for validation, normalization,
   inheritance, phasing, all-CpG publication, and nested phase-set handling;
   `tests/run_nextflow_e2e.sh` runs the informative Docker/resume fixture.

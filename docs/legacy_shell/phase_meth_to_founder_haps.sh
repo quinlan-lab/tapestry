@@ -1,3 +1,6 @@
+
+# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Run from the repository root. Current workflows use main.nf.
 # INPUT DIRS 
 read_phased_dir='/scratch/ucgd/lustre-labs/quinlan/data-shared/read-backed-phasing' # output dir of hiphase
 iht_phased_dir='/scratch/ucgd/lustre-labs/quinlan/data-shared/haplotype-maps/CEPH1463.GRCh38' # output dir of gtg-ped-map/gtg-concordance

@@ -1,3 +1,6 @@
+
+# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Run from the repository root. Current workflows use main.nf.
 # See umail exchange with Matt Holt on July 7th, 2025 
 # Also see exchange with Tom Sasani: https://quinlangroup.slack.com/archives/D9LFRMXV3/p1751395550909439  
 

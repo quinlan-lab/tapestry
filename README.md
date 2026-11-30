@@ -2,6 +2,8 @@
 
 Trace PacBio HiFi CpG methylation to parental and founder haplotypes.
 Both Nextflow workflows use one published container image.
+The original shell wrappers are archived under [`docs/legacy_shell/`](docs/legacy_shell/);
+see the [replacement map and retained capabilities](docs/legacy_shell/README.md#status-and-nextflow-replacements).
 
 | Workflow | Inputs | Command |
 |---|---|---|

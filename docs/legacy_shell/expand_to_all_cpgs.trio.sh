@@ -1,8 +1,11 @@
 #!/bin/bash
 
+# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Run from the repository root. Current workflows use main.nf.
+
 # Usage:
-#   Production:  ./expand_to_all_cpgs.trio.sh
-#   Dev mode:    ./expand_to_all_cpgs.trio.sh --dev-dir trio_dev_data
+#   Production:  ./docs/legacy_shell/expand_to_all_cpgs.trio.sh
+#   Dev mode:    ./docs/legacy_shell/expand_to_all_cpgs.trio.sh --dev-dir trio_dev_data
 
 source src/util/logging.sh
 
@@ -53,7 +56,7 @@ if [ -n "$DEV_DIR" ]; then
     meth_model_pedmec_phased_dir="${meth_dir}/CEPH1463.GRCh38.hifi.model.pedmec-phased" # output dir of aligned_bam_to_cpg_scores (containing model-based unphased meth)
 
     # Use dev chromosome reference so that write_all_cpgs_in_reference.py only outputs CpGs on that chromosome
-    source "$(dirname "$0")/trio_dev_data_config.sh"
+    source ./trio_dev_data_config.sh
     dev_chrom="${DEV_REGION%%:*}"
     reference="${DEV_DIR}/input/${dev_chrom}.fa"
 

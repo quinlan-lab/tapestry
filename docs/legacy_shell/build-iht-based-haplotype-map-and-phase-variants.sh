@@ -1,3 +1,6 @@
+
+# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Run from the repository root. Current workflows use main.nf.
 # https://github.com/Platinum-Pedigree-Consortium/Platinum-Pedigree-Inheritance/blob/main/HAPLOTYPING.md#building-haplotype-maps-step-one
 
 repo=/scratch/ucgd/lustre-labs/quinlan/u6018199/Platinum-Pedigree-Inheritance

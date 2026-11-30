@@ -1,8 +1,11 @@
 #!/bin/bash
 
+# Archived site-specific wrapper; see docs/legacy_shell/README.md.
+# Run from the repository root. Current workflows use main.nf.
+
 # Usage:
-#   Production:  ./run-whatshap.sh
-#   Dev mode:    ./run-whatshap.sh --dev-dir trio_dev_data
+#   Production:  ./docs/legacy_shell/run-whatshap.sh
+#   Dev mode:    ./docs/legacy_shell/run-whatshap.sh --dev-dir trio_dev_data
 
 source src/util/logging.sh
 source src/util/trio_ped.sh
@@ -59,7 +62,7 @@ if [ -n "$DEV_DIR" ]; then
     vcf_joint_called="${DEV_DIR}/input/CEPH-1463.joint.GRCh38.deepvariant.glnexus.vcf.gz"
 	bam_input_dir="${DEV_DIR}/input"
 
-    source "$(dirname "$0")/trio_dev_data_config.sh"
+    source ./trio_dev_data_config.sh
     dev_chrom="${DEV_REGION%%:*}"
     reference="${DEV_DIR}/input/${dev_chrom}.fa"
 
