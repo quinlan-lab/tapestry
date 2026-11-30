@@ -823,8 +823,8 @@ workflow PEDIGREE {
         SUMMARIZE_TRANSMISSION_METHYLATION.out.summary,
         validation_gate,
         channel.value(settings.publishRoot),
-        channel.value(file("${projectDir}/src/plot_haplotype_ancestry.py", checkIfExists: true)),
-        channel.value(file("${projectDir}/src/plot_pedigree_haplotypes.py", checkIfExists: true)),
+        channel.value(file("${projectDir}/src/build_interactive_pedigree.py", checkIfExists: true)),
+        channel.value(file("${projectDir}/src/plot_static_pedigree.py", checkIfExists: true)),
         channel.value(file("${projectDir}/src/plot_transmission_qc.py", checkIfExists: true))
     )
 

@@ -1,6 +1,6 @@
 # Apex-trio relabeling: before vs. after
 
-This worked example shows what `src/plot_pedigree_haplotypes.py` does to the raw
+This worked example shows what `src/plot_static_pedigree.py` does to the raw
 output of [gtg-ped-map](https://github.com/Platinum-Pedigree-Consortium/Platinum-Pedigree-Inheritance/blob/e12aca6b49ee7208952467db4a2a9e2f79b98efb/HAPLOTYPING.md),
 and why. The pedigree mirrors the apex of CEPH1463: two grandparent couples
 (`GP1×GP2`, `GP3×GP4`) each have a **single** child (`DAD`, `MOM`) who together
@@ -41,11 +41,11 @@ makes those crossovers visible — exactly the information a trio apex lacks.
 
 ```bash
 D=examples/apex_trio_relabeling
-python src/plot_pedigree_haplotypes.py --ped $D/example.ped --iht $D/example.iht.txt \
+python src/plot_static_pedigree.py --ped $D/example.ped --iht $D/example.iht.txt \
     --no-collapse --out $D/before_raw_gtg-ped-map.pdf
-python src/plot_pedigree_haplotypes.py --ped $D/example.ped --iht $D/example.iht.txt \
+python src/plot_static_pedigree.py --ped $D/example.ped --iht $D/example.iht.txt \
     --out $D/after_apex-trio_relabel.pdf
-python src/plot_pedigree_haplotypes.py --ped $D/example.ped --iht $D/example.iht.txt \
+python src/plot_static_pedigree.py --ped $D/example.ped --iht $D/example.iht.txt \
     --hap-gap 0.12 --out $D/pedigree_trios-removed_with-gap.pdf
 ```
 

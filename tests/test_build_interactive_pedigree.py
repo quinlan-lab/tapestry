@@ -7,7 +7,7 @@ import unittest
 import json
 from pathlib import Path
 
-from plot_haplotype_ancestry import build_payload, write_visualization
+from build_interactive_pedigree import build_payload, write_visualization
 
 
 class HaplotypeAncestryPlotTests(unittest.TestCase):

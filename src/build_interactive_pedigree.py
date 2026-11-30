@@ -14,7 +14,7 @@ from typing import Any
 
 from plotly.offline import get_plotlyjs
 
-from plot_pedigree_haplotypes import layout as pedigree_layout
+from plot_static_pedigree import layout as pedigree_layout
 from plot_transmission_qc import TransmissionPlotError, write_qc_page
 
 

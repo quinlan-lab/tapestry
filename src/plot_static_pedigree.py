@@ -39,7 +39,7 @@ no row of their own are added as implicit founders.
 
 Usage::
 
-    python plot_pedigree_haplotypes.py --ped trio.ped --iht trio.iht.txt \
+    python plot_static_pedigree.py --ped trio.ped --iht trio.iht.txt \
         --out pedigree_haplotypes.pdf [--chrom chr20]
 
 References (Platinum-Pedigree-Inheritance, pinned at e12aca6):

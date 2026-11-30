@@ -9,7 +9,7 @@ dependencies, resources, and publication.
 | Pedigree input preparation | `prepare_pedigree_run.py`, `normalize_joint_vcf.py`, `run_gtg_inheritance.py`, `filter_model_beds.py` |
 | Pedigree phasing and publication | `phase_meth_to_founder_haps.py`, `generate_reference_cpgs.py`, `expand_model_to_all_cpgs.py` |
 | Pedigree summaries and provenance | `capture_versions.py`, `summarize_haplotype_methylation.py`, `summarize_transmission_methylation.py`, `write_results_manifest.py` |
-| Pedigree visualization | `plot_haplotype_ancestry.py`, `plot_pedigree_haplotypes.py`, `plot_transmission_qc.py` |
+| Pedigree visualization | `build_interactive_pedigree.py`, `plot_static_pedigree.py`, `plot_transmission_qc.py` |
 | Trio preparation and phasing | `prefilter_whatshap_vcf.py`, `report_whatshap_crossovers.py`, `phase_meth_to_parent_haps.py` |
 | Trio model publication | `trio_model_methylation.py` |
 | Shared implementation | `phasing_pedigree.py`, `hap_map_pedigree.py`, `phasing_trio.py`, `hap_map_trio.py`, `get_meth_hap1_hap2.py`, `expand_to_all_cpgs_trio.py`, and `util/` |

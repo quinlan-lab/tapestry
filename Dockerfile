@@ -148,7 +148,7 @@ RUN gtg-ped-map --version \
     && python /opt/tapestry/src/filter_model_beds.py --help \
     && python /opt/tapestry/src/normalize_joint_vcf.py --help \
     && python /opt/tapestry/src/run_gtg_inheritance.py --help \
-    && python /opt/tapestry/src/plot_haplotype_ancestry.py --help \
+    && python /opt/tapestry/src/build_interactive_pedigree.py --help \
     && python /opt/tapestry/src/summarize_haplotype_methylation.py --help \
     && python /opt/tapestry/src/summarize_transmission_methylation.py --help \
     && python /opt/tapestry/src/capture_versions.py --help \
