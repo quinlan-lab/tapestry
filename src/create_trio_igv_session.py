@@ -6,10 +6,11 @@ import csv
 import gzip
 import json
 import logging
+import os
 import re
 from contextlib import ExitStack
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote
 import xml.etree.ElementTree as ET
 
 import pysam
@@ -64,7 +65,7 @@ def allele_specific_beds(table: Path, destination: Path, chrom: str, ids: list[s
     return paths
 
 
-def build_session(root: Path, chrom: str, ids: list[str], base_url: str,
+def build_session(root: Path, chrom: str, ids: list[str],
                   locus: str | None = None, allele_beds: list[Path] | None = None) -> ET.ElementTree:
     methylation = root / 'per_chrom_methylation' / chrom
     qc = json.loads(require(methylation / 'trio.model.qc.json').read_text())
@@ -73,11 +74,13 @@ def build_session(root: Path, chrom: str, ids: list[str], base_url: str,
 
     def track(panel, path, name, kind, color=None):
         require(path, indexed=kind in ('bam', 'vcf') or path.name.endswith('.bed.gz'))
-        url = base_url.rstrip('/') + '/' + quote(path.relative_to(root).as_posix(), safe='/')
-        ET.SubElement(resources, 'Resource', path=url, name=name, type=kind)
+        # Sessions live under root/igv. Keep Resource paths and Track IDs identical
+        # so IGV can restore styling after resolving resources against the session URL.
+        relative = quote(Path(os.path.relpath(path, root / 'igv')).as_posix(), safe='/')
+        ET.SubElement(resources, 'Resource', path=relative, name=name, type=kind)
         classes = {'bam': 'org.broad.igv.sam.AlignmentTrack', 'vcf': 'org.broad.igv.variant.VariantTrack',
                    'bed': 'org.broad.igv.track.FeatureTrack', 'bigwig': 'org.broad.igv.track.DataSourceTrack'}
-        item = ET.SubElement(panel, 'Track', id=url, name=name, clazz=classes[kind],
+        item = ET.SubElement(panel, 'Track', id=relative, name=name, clazz=classes[kind],
                              visible='true', displayMode='SQUISHED' if kind == 'bam' else 'EXPANDED')
         if color:
             item.set('color', color)
@@ -120,9 +123,6 @@ def build_session(root: Path, chrom: str, ids: list[str], base_url: str,
 def run(args) -> list[Path]:
     root = args.data_dir.resolve()
     ids = trio_ids(args.ped)
-    url = urlsplit(args.base_url)
-    if url.scheme not in ('http', 'https') or not url.netloc or url.query or url.fragment:
-        raise ValueError('--base-url must be an HTTP(S) root URL without query or fragment')
     if args.chromosomes:
         chromosomes = args.chromosomes.split(',')
     elif args.locus:
@@ -139,7 +139,7 @@ def run(args) -> list[Path]:
         raise ValueError('--locus requires one matching chromosome')
     # Validate every selected chromosome before writing sessions or scanning CpG tables.
     for chrom in chromosomes:
-        build_session(root, chrom, ids, args.base_url, args.locus)
+        build_session(root, chrom, ids, args.locus)
         if args.allele_specific:
             require(root / 'per_chrom_methylation' / chrom / 'trio.dna-methylation.all_cpgs.sorted.bed.gz')
     destination = root / 'igv'
@@ -149,11 +149,11 @@ def run(args) -> list[Path]:
         beds = allele_specific_beds(
             root / 'per_chrom_methylation' / chrom / 'trio.dna-methylation.all_cpgs.sorted.bed.gz',
             destination, chrom, ids) if args.allele_specific else None
-        session = build_session(root, chrom, ids, args.base_url, args.locus, beds)
+        session = build_session(root, chrom, ids, args.locus, beds)
         path = destination / f'trio.{chrom}.xml'
         session.write(path, encoding='UTF-8', xml_declaration=True)
         sessions.append(path)
-        logging.info('Wrote IGV session: %s (%s)', path, args.base_url.rstrip('/') + '/igv/' + path.name)
+        logging.info('Wrote IGV session: %s (load /igv/%s from your server URL)', path, path.name)
     logging.info('Completed %d chromosome session(s)', len(sessions))
     return sessions
 
@@ -163,7 +163,6 @@ def main():
     parser.add_argument('--data-dir', type=Path, required=True, help='Completed trio Nextflow --outdir')
     parser.add_argument('--ped', type=Path, required=True, help='Same one-record PED used for the run')
     parser.add_argument('--chromosomes', help='Comma-separated chromosomes; default: chromosome from --locus, otherwise discover completed outputs')
-    parser.add_argument('--base-url', default='http://127.0.0.1:8000', help='HTTP root as reached by IGV on your laptop')
     parser.add_argument('--locus', help='Initial IGV locus; default: target from chromosome QC')
     parser.add_argument('--allele-specific', action='store_true', help='Stream final CpG flags into indexed annotation BEDs')
     args = parser.parse_args()

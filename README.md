@@ -151,11 +151,19 @@ route to that node (for example `ssh -J USER@LOGIN_HOST -N -L
 127.0.0.1:8000:127.0.0.1:8000 USER@COMPUTE_HOST`). Keep that allocation, the
 server, and the tunnel running while browsing. The server binds only to loopback.
 
-Download `http://127.0.0.1:8000/igv/trio.chr22.xml` through the tunnel, then open
-the downloaded XML with **File > Open Session** in IGV Desktop. Alternatively,
-copy the XML to your laptop with `scp`. Use IGV's hg38 reference. For a different
-port, set both the server's `--port` and the generator's
-`--base-url http://127.0.0.1:PORT`, and forward that port.
+In IGV Desktop on your laptop, choose **File > Load from URL** and enter:
+
+```text
+http://127.0.0.1:8000/igv/trio.chr22.xml
+```
+
+IGV loads both the XML session and its tracks through the SSH tunnel; no manual
+download or `scp` is needed. For another chromosome, load its corresponding
+`trio.CHROM.xml` URL. Track paths in the XML are relative to its location under
+`igv/`, so IGV uses the session URL's host and port for all tracks and indexes.
+Keep the XML in that directory. Use IGV's hg38 reference. For a different port,
+set the server's `--port`, forward that port, and use it in the session URL;
+the XML does not need regenerating. The generator no longer takes `--base-url`.
 
 Each session includes the phased trio VCF, crossover candidates, three
 haplotagged BAMs grouped by phase and colored by `PS`, paternal/maternal maps and

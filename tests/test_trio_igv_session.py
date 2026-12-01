@@ -5,7 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 import pysam
@@ -54,7 +54,7 @@ class TrioIgvTests(unittest.TestCase):
 
     def args(self, **kwargs):
         values = dict(data_dir=self.root, ped=self.ped, chromosomes=None,
-                      base_url='http://127.0.0.1:8123', locus=None, allele_specific=False)
+                      locus=None, allele_specific=False)
         values.update(kwargs)
         return argparse.Namespace(**values)
 
@@ -71,8 +71,9 @@ class TrioIgvTests(unittest.TestCase):
         self.assertEqual(ids, {resource.get('path') for resource in resources})
         for resource in resources:
             url = urlsplit(resource.attrib['path'])
-            self.assertEqual(url.netloc, '127.0.0.1:8123')
-            self.assertTrue((self.root / unquote(url.path).lstrip('/')).is_file())
+            self.assertEqual((url.scheme, url.netloc), ('', ''))
+            self.assertFalse(url.path.startswith('/'))
+            self.assertTrue((path.parent / unquote(url.path)).is_file())
         tracks = session.findall('./Panel/Track')
         self.assertEqual(sum(track.find('DataRange') is not None for track in tracks), 9)
         self.assertTrue(any(track.get('name') == 'F model methylation A' for track in tracks))
@@ -100,6 +101,23 @@ class TrioIgvTests(unittest.TestCase):
         [path] = run(self.args(locus='chr22:20950000-20970000'))
         self.assertEqual(path.name, 'trio.chr22.xml')
         self.assertFalse((self.root / 'igv/trio.chr2.xml').exists())
+
+    def test_relative_resources_follow_session_host_port_and_prefix(self):
+        self.fixture('chr22')
+        [path] = run(self.args(allele_specific=True))
+        resources = ET.parse(path).findall('./Resources/Resource')
+        for base in ('http://127.0.0.1:8000/', 'http://localhost:9123/runs/family/'):
+            session_url = base + 'igv/' + path.name
+            for resource in resources:
+                relative = resource.attrib['path']
+                resolved = urljoin(session_url, relative)
+                expected_path = (path.parent / unquote(relative)).resolve().relative_to(self.root.resolve())
+                self.assertEqual(resolved, base + expected_path.as_posix())
+                if relative.endswith(('.bam', '.bed.gz', '.vcf.gz')):
+                    suffix = '.bai' if relative.endswith('.bam') else '.tbi'
+                    self.assertEqual(urljoin(session_url, relative + suffix), resolved + suffix)
+        annotations = [r.attrib['path'] for r in resources if 'allele-specific' in r.attrib['path']]
+        self.assertEqual(annotations, [f'chr22.{uid}.allele-specific-cpgs.bed.gz' for uid in ('K', 'F', 'M')])
 
     def test_allele_specific_flags_nulls_multiplicity_and_empty_index(self):
         self.fixture('chr22')
