@@ -413,7 +413,7 @@ Give it the run's results directory containing `pedmec-phasing/` and
 `dna-methylation/`:
 
 ```bash
-.venv/bin/python serve_data_for_igv.py --data-dir /absolute/path/to/chr22-run/output
+.venv/bin/python src/serve_data_for_igv.py --data-dir /absolute/path/to/chr22-run/output
 ```
 
 On your Mac, forward port 8000 to that same host:
@@ -433,7 +433,7 @@ update the resource paths and matching track IDs in the XML.
 
 For remote pedigree data, the range server can still serve an explicit
 directory. Start it on CHPC with
-`.venv/bin/python serve_data_for_igv.py --data-dir /path/to/pedigree-data`,
+`.venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/pedigree-data`,
 then forward port 8000 with `ssh -L 8000:localhost:8000 <host>` and load the
 track URLs in IGV.
 

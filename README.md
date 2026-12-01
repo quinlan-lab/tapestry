@@ -112,6 +112,11 @@ measurements remain available. Uncovered reference CpGs are retained. Trio
 Nextflow outputs omit count-methylation columns. Final BED intervals span the
 CG dinucleotide; BigWigs span the cytosine base and use a 0–1 scale.
 
+For remote track access in IGV, run the optional range server from the repository
+root with `.venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/results`.
+Forward its default port 8000 over SSH and load tracks using
+`http://localhost:8000/<relative-path>` URLs, keeping indexes beside their tracks.
+
 <details>
 <summary><h3>Trio output column definitions</h3></summary>
 

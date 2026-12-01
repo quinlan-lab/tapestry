@@ -20,7 +20,7 @@ http://localhost:PORT/<relative-path> under DIR, and tunnel from your laptop
 with `ssh -L PORT:localhost:PORT <host>`.
 
 Usage:
-    .venv/bin/python serve_data_for_igv.py --data-dir DIR [--port PORT]
+    .venv/bin/python src/serve_data_for_igv.py --data-dir DIR [--port PORT]
 """
 
 import argparse
