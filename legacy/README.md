@@ -12,6 +12,10 @@ repository root, for example `bash legacy/run-whatshap.sh --dev-dir trio_dev_dat
 They retain site-specific paths, tool assumptions, and historical output layouts;
 archiving them does not establish compatibility with current fixtures or tools.
 
+[`trio.ped`](./trio.ped) is the original CEPH1463 production trio pedigree used
+by the archived wrappers. The current development fixture has its own pedigree
+at `trio_dev_data/input/trio.ped`.
+
 Both Nextflow paths currently process **model methylation only**. The archived
 pipelines also called and processed count methylation, so they are not exact
 end-to-end equivalents. Keep the archive for that behavior and the real-data

@@ -56,7 +56,7 @@ while [[ "$#" -gt 0 ]]; do
 done
 
 # --- Default Configurations (Production) ---
-trio_ped="trio.ped"  # production trio ped, committed to this repo
+trio_ped="legacy/trio.ped"  # archived production trio pedigree
 
 # INPUT DIRS
 pedmec_phasing_dir="/scratch/ucgd/lustre-labs/quinlan/data-shared/pedmec-phasing" # output dir of run-whatshap.sh

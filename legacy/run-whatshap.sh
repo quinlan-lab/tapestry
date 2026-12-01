@@ -46,7 +46,7 @@ while [[ "$#" -gt 0 ]]; do
 done
 
 # --- Default Configurations (Production) ---
-trio_ped="trio.ped"  # production trio ped, committed to this repo
+trio_ped="legacy/trio.ped"  # archived production trio pedigree
 reference="/scratch/ucgd/lustre-labs/quinlan/data-shared/constraint-tools/reference/grch38/hg38.analysisSet.fa.gz"
 output_dir="/scratch/ucgd/lustre-labs/quinlan/data-shared/pedmec-phasing"
 
