@@ -7,6 +7,7 @@
     "reportMissingModuleSource": false,
     "extraPaths": ["src", "src/util"],
     "include": [
+        "src/create_trio_igv_session.py",
         "src/capture_versions.py",
         "src/trio_model_methylation.py",
         "src/expand_model_to_all_cpgs.py",

@@ -14,7 +14,7 @@ dependencies, resources, and publication.
 | Pedigree phasing and publication | `phase_meth_to_founder_haps.py`, `generate_reference_cpgs.py`, `expand_model_to_all_cpgs.py` |
 | Pedigree summaries and provenance | `capture_versions.py`, `summarize_haplotype_methylation.py`, `summarize_transmission_methylation.py`, `write_results_manifest.py` |
 | Pedigree visualization | `build_interactive_pedigree.py`, `plot_static_pedigree.py`, `plot_transmission_qc.py` |
-| Optional IGV access | `serve_data_for_igv.py` (standalone HTTP range server for local or SSH-tunneled track access) |
+| Optional IGV access | `create_trio_igv_session.py` (Nextflow trio XML sessions and optional allele-specific CpG tracks); `serve_data_for_igv.py` (HTTP range server for local or SSH-tunneled access) |
 | Pedigree implementation modules | `phasing_pedigree.py`, `hap_map_pedigree.py` |
 | Utilities used by both workflows | `get_meth_hap1_hap2.py` and shared helpers in `util/` |
 

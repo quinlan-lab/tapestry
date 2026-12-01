@@ -112,10 +112,71 @@ measurements remain available. Uncovered reference CpGs are retained. Trio
 Nextflow outputs omit count-methylation columns. Final BED intervals span the
 CG dinucleotide; BigWigs span the cytosine base and use a 0–1 scale.
 
-For remote track access in IGV, run the optional range server from the repository
-root with `.venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/results`.
-Forward its default port 8000 over SSH and load tracks using
-`http://localhost:8000/<relative-path>` URLs, keeping indexes beside their tracks.
+### View a full CHPC trio run in IGV
+
+For a full chr22 run, use the trio command above with `-profile slurm,apptainer`,
+your full input files, and `--chromosomes chr22`; omit `--region`. For all
+autosomes, use `--chromosomes "$(printf 'chr%s,' {1..21})chr22"` and a separate
+`--outdir`. These commands use the full workflow, including model methylation.
+
+After Nextflow finishes publishing, generate IGV Desktop XML sessions and start
+the range server on a CHPC host that can read the results. From the repository
+root, using the local `.venv` from `requirements-dev.txt`:
+
+```bash
+.venv/bin/python src/create_trio_igv_session.py \
+  --data-dir /path/to/trio-results --ped /path/to/trio.ped \
+  --locus chr22:20950000-20970000 \
+  --allele-specific
+.venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/trio-results
+```
+
+Use the same PED as the run. The generator validates required tracks and indexes
+and writes `/path/to/trio-results/igv/trio.chr22.xml`. The chromosome is inferred
+from `--locus`; a separate `--chromosomes` argument is unnecessary. For a genome-wide run,
+omit `--chromosomes` and `--locus`: it discovers published chromosome QC files
+and writes one session per chromosome in natural order. Each session opens its
+run target by default. Chromosome-local outputs stay separate; open the session
+for the chromosome you want to inspect. Regenerate sessions after rerunning the
+workflow. An incomplete selected chromosome causes an error.
+
+On your laptop, tunnel to the **same host running the server**:
+
+```bash
+ssh -N -L 127.0.0.1:8000:127.0.0.1:8000 USER@CHPC_HOST
+```
+
+If the server is on an allocated compute node, use your site's permitted SSH
+route to that node (for example `ssh -J USER@LOGIN_HOST -N -L
+127.0.0.1:8000:127.0.0.1:8000 USER@COMPUTE_HOST`). Keep that allocation, the
+server, and the tunnel running while browsing. The server binds only to loopback.
+
+Download `http://127.0.0.1:8000/igv/trio.chr22.xml` through the tunnel, then open
+the downloaded XML with **File > Open Session** in IGV Desktop. Alternatively,
+copy the XML to your laptop with `scp`. Use IGV's hg38 reference. For a different
+port, set both the server's `--port` and the generator's
+`--base-url http://127.0.0.1:PORT`, and forward that port.
+
+Each session includes the phased trio VCF, crossover candidates, three
+haplotagged BAMs grouped by phase and colored by `PS`, paternal/maternal maps and
+mismatch VCFs, and nine model BigWigs: child combined/pat/mat, father
+combined/A/B, mother combined/C/D. BigWigs use a fixed 0–1 scale. Zoom to a short
+interval to inspect reads and CpG-level methylation, as in the
+[legacy trio examples](legacy/README.md#step-3-of-trio-workflow-phasing-count--and-model-based-dna-methylation-in-kid-to-parental-haplotypes).
+In IGV, select base-modification coloring on a BAM to inspect its retained
+`MM`/`ML` tags instead of the initial phase-set coloring.
+
+`--allele-specific` additionally scans each selected final CpG table once in
+bounded memory and writes three indexed BED tracks under `igv/`. These copy the
+existing per-member `cpg_is_allele_specific_*` flags and CG intervals, including
+sites without methylation measurements; they denote overlapping heterozygous
+SNVs, not a test of differential methylation. Omit this option to generate XML
+without scanning the CpG tables. Nextflow trio outputs contain model methylation;
+the historical count tracks are not produced.
+
+The server serves this output directory directly, including indexes and XML;
+large BAM/BigWig/bgzip data require byte-range requests rather than whole-file
+downloads. No genomic data need to be copied to your laptop.
 
 <details>
 <summary><h3>Trio output column definitions</h3></summary>

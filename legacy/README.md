@@ -408,6 +408,10 @@ All output is written under `trio_dev_data/output/`.
 
 ### Open chr22 trio results on CHPC in IGV
 
+For current **Nextflow** trio outputs (`per_chrom_*`), use the
+[session generator and full CHPC run instructions](../README.md#view-a-full-chpc-trio-run-in-igv).
+The paths below apply to the archived shell workflow.
+
 Start the range server on the CHPC host that will be the SSH tunnel endpoint.
 Give it the run's results directory containing `pedmec-phasing/` and
 `dna-methylation/`:
@@ -422,14 +426,10 @@ On your Mac, forward port 8000 to that same host:
 ssh -N -L 127.0.0.1:8000:127.0.0.1:8000 hunnicutt
 ```
 
-In IGV Desktop, use **File > Open Session** to open
-[`trio_chr22_igv_session.xml`](../trio_chr22_igv_session.xml) from the local
-checkout. It opens near the isolated paternal crossover and includes a saved
-region for the distance-flagged cluster. It loads model methylation BigWigs
-using the existing trio output filenames and inferred WhatsHap crossovers from
-the quality-filtered experiment’s `crossover-experiments/quality/crossovers.bed`.
-Keep indexes beside the corresponding tracks. For a different output layout,
-update the resource paths and matching track IDs in the XML.
+In IGV Desktop, load tracks using `http://127.0.0.1:8000/<relative-path>` URLs
+under that results directory, keeping indexes beside the corresponding tracks.
+Use **File > Save Session** to save a session for your legacy run. The current
+session generator supports the Nextflow output layout only.
 
 For remote pedigree data, the range server can still serve an explicit
 directory. Start it on CHPC with

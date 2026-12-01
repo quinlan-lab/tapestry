@@ -35,7 +35,7 @@ CHUNK = 1024 * 1024  # 1 MB
 # Everything else (BAM, *.vcf.gz, *.bed.gz) must be range-requested via its index.
 WHOLE_FILE_SUFFIXES = (
     ".bai", ".tbi", ".csi", ".crai", ".fai", ".idx",
-    ".gtf", ".gff", ".gff3", ".bed", ".bedgraph",
+    ".gtf", ".gff", ".gff3", ".bed", ".bedgraph", ".xml",
 )
 
 def _resolve(data_dir, filename):
