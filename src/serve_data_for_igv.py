@@ -12,11 +12,11 @@ stdlib http.server version, archived in .trash/serve_data_for_igv_stdlib.py):
     saturated the SSH tunnel and corrupted concurrent track loads with the
     stdlib server.
   * Only index files and small text annotations (.bai/.tbi/.csi/.crai/.fai/
-    .idx/.gtf/.gff/.gff3/.bed/.bedgraph) are returned whole.
+    .idx/.gtf/.gff/.gff3/.bed/.bedgraph/.xml) are returned whole.
   * Range responses stream in 1 MB chunks (bounded memory, clean EOF).
 
-Pair with an IGV session whose Resource paths are
-http://localhost:PORT/<relative-path> under DIR, and tunnel from your laptop
+Load the generated /igv/CHROM/trio.xml session URL in IGV. Its relative Resource
+paths resolve under DIR. Tunnel from your laptop
 with `ssh -L PORT:localhost:PORT <host>`.
 
 Usage:
@@ -26,6 +26,9 @@ Usage:
 import argparse
 import logging
 import os
+import re
+from pathlib import Path
+from urllib.parse import quote
 
 from aiohttp import web
 
@@ -37,6 +40,14 @@ WHOLE_FILE_SUFFIXES = (
     ".bai", ".tbi", ".csi", ".crai", ".fai", ".idx",
     ".gtf", ".gff", ".gff3", ".bed", ".bedgraph", ".xml",
 )
+
+
+def session_urls(data_dir, port):
+    """List published trio sessions in chromosome order using the selected port."""
+    sessions = sorted((Path(data_dir) / 'igv').glob('*/trio.xml'), key=lambda path: [
+        int(part) if part.isdigit() else part for part in re.split(r'(\d+)', path.parent.name)])
+    return [f'http://127.0.0.1:{port}/igv/{quote(path.parent.name, safe="")}/trio.xml'
+            for path in sessions if path.is_file()]
 
 def _resolve(data_dir, filename):
     """Resolve a request path under data_dir, rejecting path traversal."""
@@ -126,6 +137,13 @@ def main():
     app["data_dir"] = data_dir
     app.router.add_get("/{filename:.*}", handle)
     print(f"Serving {data_dir} on http://localhost:{args.port}")
+    urls = session_urls(data_dir, args.port)
+    if urls:
+        print('In IGV Desktop, choose File > Load from URL (through your SSH tunnel):')
+        for url in urls:
+            print(f'  {url}')
+    else:
+        print('No trio sessions found under igv/. Finish the trio workflow before loading sessions.')
     print("Press Ctrl+C to stop")
     web.run_app(app, host="localhost", port=args.port, print=None,
                 access_log_format='%a "%r" %s %b')

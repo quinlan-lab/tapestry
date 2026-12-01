@@ -212,6 +212,8 @@ process EXPAND_TRIO_MODEL {
     tag "${target}"
     label 'trio_model_expansion'
     publishDir "${publish_root}/per_chrom_methylation/${chrom}", mode: 'copy', overwrite: true,
+        saveAs: { name -> name.contains('/igv/') ? null : name.tokenize('/').last() }
+    publishDir "${publish_root}/igv/${chrom}", mode: 'copy', overwrite: true, pattern: 'results/igv/*/*',
         saveAs: { name -> name.tokenize('/').last() }
 
     input:
@@ -225,6 +227,7 @@ process EXPAND_TRIO_MODEL {
     output:
     tuple val(chrom), path('results/*.bed.gz'), path('results/*.bed.gz.tbi'),
         path('results/*.bw', arity: '9'), path('results/*.json'), emit: methylation
+    tuple val(chrom), val(target), path("results/igv/${chrom}/*", arity: '6'), emit: allele_specific_cpgs
 
     script:
     def reference = shellQuote(reference_files[0])
@@ -243,6 +246,46 @@ process EXPAND_TRIO_MODEL {
         --map-dir . --reference ${reference} --annotation-vcf original-trio.vcf \\
         --target "${target}" --kid-id "\$kid_id" --dad-id "\$dad_id" --mom-id "\$mom_id" \\
         --output-dir results
+    """
+}
+
+
+process CREATE_TRIO_IGV_SESSION {
+    tag "${chrom}"
+    label 'trio_igv_session'
+    publishDir "${publish_root}/igv/${chrom}", mode: 'copy', overwrite: true
+
+    input:
+    tuple val(chrom), val(target), path(annotations)
+    path ped, stageAs: 'trio.ped'
+    path session_builder
+    path shell_helpers
+    val publish_root
+
+    output:
+    tuple val(chrom), path('trio.xml'), emit: sessions
+
+    script:
+    """
+    set -euo pipefail
+    source ./logging.sh
+    source ./trio_ped.sh
+    read_trio_ids "${ped}"
+    export PYTHONDONTWRITEBYTECODE=1
+    python3 - "${chrom}" "${target}" "\$kid_id" "\$dad_id" "\$mom_id" <<'PY'
+    import logging
+    import sys
+    from pathlib import Path
+    from create_trio_igv_session import build_session
+
+    logging.basicConfig(level=logging.INFO)
+    chrom, target, *ids = sys.argv[1:]
+    logging.info('IGV session chromosome=%s target=%s samples=%s', chrom, target, ids)
+    beds = [Path('igv') / chrom / f'{uid}.allele-specific-cpgs.bed.gz' for uid in ids]
+    session = build_session(Path('.'), chrom, ids, target, beds)
+    session.write('trio.xml', encoding='UTF-8', xml_declaration=True)
+    logging.info('Wrote chromosome-specific IGV session: trio.xml')
+    PY
     """
 }
 
@@ -339,6 +382,11 @@ workflow TRIO {
         ped, joint_files, reference_files, file("${projectDir}/src", checkIfExists: true),
         publish_root.toString()
     )
+    CREATE_TRIO_IGV_SESSION(
+        EXPAND_TRIO_MODEL.out.allele_specific_cpgs, ped,
+        file("${projectDir}/src/create_trio_igv_session.py", checkIfExists: true),
+        shell_helpers, publish_root.toString()
+    )
 
     emit:
     phased = PHASE_TRIO_CHROMOSOME.out.phased
@@ -346,4 +394,6 @@ workflow TRIO {
     parental_maps = MATCH_TRIO_BIT_VECTORS.out.parental_maps
     methylation = EXPAND_TRIO_MODEL.out.methylation
     haplotagged = CALL_TRIO_MODEL.out.haplotagged
+    allele_specific_cpgs = EXPAND_TRIO_MODEL.out.allele_specific_cpgs
+    igv = CREATE_TRIO_IGV_SESSION.out.sessions
 }

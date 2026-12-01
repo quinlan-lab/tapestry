@@ -106,6 +106,7 @@ Outputs are chromosome-local under `--outdir`; chromosomes are not concatenated.
 | `per_chrom_hap_maps/CHROM/` | Paternal/maternal maps, mismatch BEDs/VCFs, headers/indexes, full-precision `*.hap-map.tsv` |
 | `per_chrom_model/CHROM/` | Indexed haplotagged BAMs and pb-CpG-tools caller outputs |
 | `per_chrom_methylation/CHROM/` | `trio.dna-methylation.all_cpgs.sorted.bed.gz` and `.tbi`, six haplotype and three combined model BigWigs, `trio.model.qc.json` |
+| `igv/CHROM/` | `trio.xml` session and three per-member `SAMPLE.allele-specific-cpgs.bed.gz` tracks with `.tbi` indexes |
 
 Unresolved sides retain null haplotype measurements and coverage; combined
 measurements remain available. Uncovered reference CpGs are retained. Trio
@@ -119,26 +120,42 @@ your full input files, and `--chromosomes chr22`; omit `--region`. For all
 autosomes, use `--chromosomes "$(printf 'chr%s,' {1..21})chr22"` and a separate
 `--outdir`. These commands use the full workflow, including model methylation.
 
-After Nextflow finishes publishing, generate IGV Desktop XML sessions and start
-the range server on a CHPC host that can read the results. From the repository
-root, using the local `.venv` from `requirements-dev.txt`:
+Nextflow automatically publishes a chromosome-specific IGV Desktop XML session
+and allele-specific CpG tracks under `<outdir>/igv/CHROM/`.
+`EXPAND_TRIO_MODEL` writes the annotation BEDs alongside methylation outputs;
+the separate `CREATE_TRIO_IGV_SESSION` stage then writes `trio.xml`.
+Sample IDs and the initial locus come from the run's PED and chromosome/region
+target. For a full chr22 run,
+the session is `<outdir>/igv/chr22/trio.xml`; zoom to a short interval in IGV to
+inspect individual reads and CpGs. A genome-wide run produces one session per
+chromosome; load the session for the chromosome you want to inspect.
+
+Each chromosome directory contains seven files, for example:
+
+```text
+igv/chr22/
+├── trio.xml
+├── NA12879.allele-specific-cpgs.bed.gz
+├── NA12879.allele-specific-cpgs.bed.gz.tbi
+├── NA12877.allele-specific-cpgs.bed.gz
+├── NA12877.allele-specific-cpgs.bed.gz.tbi
+├── NA12878.allele-specific-cpgs.bed.gz
+└── NA12878.allele-specific-cpgs.bed.gz.tbi
+```
+
+Sample IDs come from the PED. BAMs, VCFs, BigWigs, and haplotype maps are
+referenced from their existing output directories.
+
+After Nextflow finishes publishing, start the range server on a CHPC host that
+can read the results. From the repository root, using the local `.venv` from
+`requirements-dev.txt`:
 
 ```bash
-.venv/bin/python src/create_trio_igv_session.py \
-  --data-dir /path/to/trio-results --ped /path/to/trio.ped \
-  --locus chr22:20950000-20970000 \
-  --allele-specific
 .venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/trio-results
 ```
 
-Use the same PED as the run. The generator validates required tracks and indexes
-and writes `/path/to/trio-results/igv/trio.chr22.xml`. The chromosome is inferred
-from `--locus`; a separate `--chromosomes` argument is unnecessary. For a genome-wide run,
-omit `--chromosomes` and `--locus`: it discovers published chromosome QC files
-and writes one session per chromosome in natural order. Each session opens its
-run target by default. Chromosome-local outputs stay separate; open the session
-for the chromosome you want to inspect. Regenerate sessions after rerunning the
-workflow. An incomplete selected chromosome causes an error.
+The server prints the available session URLs in chromosome order, using its
+selected port. Copy the URL for the chromosome you want to view.
 
 On your laptop, tunnel to the **same host running the server**:
 
@@ -154,33 +171,33 @@ server, and the tunnel running while browsing. The server binds only to loopback
 In IGV Desktop on your laptop, choose **File > Load from URL** and enter:
 
 ```text
-http://127.0.0.1:8000/igv/trio.chr22.xml
+http://127.0.0.1:8000/igv/chr22/trio.xml
 ```
 
 IGV loads both the XML session and its tracks through the SSH tunnel; no manual
 download or `scp` is needed. For another chromosome, load its corresponding
-`trio.CHROM.xml` URL. Track paths in the XML are relative to its location under
-`igv/`, so IGV uses the session URL's host and port for all tracks and indexes.
+`igv/CHROM/trio.xml` URL. Track paths in the XML are relative to its location under
+`igv/CHROM/`, so IGV uses the session URL's host and port for all tracks and indexes.
 Keep the XML in that directory. Use IGV's hg38 reference. For a different port,
 set the server's `--port`, forward that port, and use it in the session URL;
-the XML does not need regenerating. The generator no longer takes `--base-url`.
+the XML does not need regenerating.
 
 Each session includes the phased trio VCF, crossover candidates, three
 haplotagged BAMs grouped by phase and colored by `PS`, paternal/maternal maps and
 mismatch VCFs, and nine model BigWigs: child combined/pat/mat, father
 combined/A/B, mother combined/C/D. BigWigs use a fixed 0–1 scale. Zoom to a short
-interval to inspect reads and CpG-level methylation, as in the
+interval to inspect reads and CpG-level methylation. Sample-specific track names
+include both the sample ID and role (`kid`, `dad`, or `mom`), as in the
 [legacy trio examples](legacy/README.md#step-3-of-trio-workflow-phasing-count--and-model-based-dna-methylation-in-kid-to-parental-haplotypes).
 In IGV, select base-modification coloring on a BAM to inspect its retained
 `MM`/`ML` tags instead of the initial phase-set coloring.
 
-`--allele-specific` additionally scans each selected final CpG table once in
-bounded memory and writes three indexed BED tracks under `igv/`. These copy the
+The three indexed allele-specific CpG BED tracks are generated directly from
+the annotated table in `EXPAND_TRIO_MODEL`, without rereading it. They copy the
 existing per-member `cpg_is_allele_specific_*` flags and CG intervals, including
 sites without methylation measurements; they denote overlapping heterozygous
-SNVs, not a test of differential methylation. Omit this option to generate XML
-without scanning the CpG tables. Nextflow trio outputs contain model methylation;
-the historical count tracks are not produced.
+SNVs, not a test of differential methylation. Nextflow trio outputs contain
+model methylation; the historical count tracks are not produced.
 
 The server serves this output directory directly, including indexes and XML;
 large BAM/BigWig/bgzip data require byte-range requests rather than whole-file
@@ -326,6 +343,30 @@ nextflow run . -entry trio -profile docker \
   --outdir trio_dev_data/output/nextflow-trio \
   -resume
 ```
+
+Once Nextflow finishes, its session and indexed allele-specific CpG tracks are
+under `trio_dev_data/output/nextflow-trio/igv/chr22/`. Start the IGV server
+locally from the repository root, using the `.venv` installed from
+`requirements-dev.txt` (see [development dependencies](docs/dependencies.md)):
+
+```bash
+.venv/bin/python src/serve_data_for_igv.py \
+  --data-dir trio_dev_data/output/nextflow-trio
+```
+
+Keep the server running. In IGV Desktop on the same computer, choose
+**File > Load from URL** and paste the session URL printed by the server:
+
+```text
+http://127.0.0.1:8000/igv/chr22/trio.xml
+```
+
+The XML uses IGV's hg38 reference
+and opens at the fixture's full 1 Mb target. To inspect the isolated paternal
+crossover, enter `chr22:20950000-20970000` in IGV's locus box. For a different
+server port, pass `--port PORT` and use that port in the URL. See
+[the IGV visualization description](#view-a-full-chpc-trio-run-in-igv) for track
+details and the remote CHPC setup.
 
 Use the same pinned runtime when comparing phasing results. WhatsHap selects
 different reads in the Linux/Python 3.11 image and the original macOS/Python

@@ -183,6 +183,22 @@ if [[ -n "$container_image" ]]; then
 fi
 PYTHONPATH="$repo_root/src:$repo_root/src/util" runtime python3 "$repo_root/tests/check_trio_model_fixture.py" results "${checker_args[@]}"
 
+# The separate XML stage must cache along with the five scientific stages.
+"$nextflow_bin" "${common[@]}" -resume
+awk -F '\t' '
+    NR == 1 {
+        for (i = 1; i <= NF; i++) {
+            if ($i == "status") status_column = i
+            if ($i == "name") name_column = i
+        }
+        if (!status_column || !name_column) exit 1
+        next
+    }
+    $status_column != "CACHED" { failed = 1 }
+    $name_column ~ /:CREATE_TRIO_IGV_SESSION/ { sessions++ }
+    END { if (NR != 7 || sessions != 1 || failed) exit 1 }
+' .nextflow-reports/trace.tsv
+
 for cutoff in "${cutoffs[@]}"; do
     "$nextflow_bin" "${common[@]}" -resume --crossover-distance-bp "$cutoff"
     expected=1

@@ -16,7 +16,9 @@ docker run --rm --user "$(id -u):$(id -g)" \
 ```
 
 Run the trio workflow and check crossover-distance boundaries, haplotype
-labels, unresolved nulls, BED/BAM indexes, and nine BigWigs:
+labels, unresolved nulls, BED/BAM indexes, nine BigWigs, and automatically
+published IGV XML/allele-specific CpG tracks. A second identical run checks that
+all six stages, including `CREATE_TRIO_IGV_SESSION`, are cached:
 
 ```bash
 TAPESTRY_TRIO_CONTAINER=ghcr.io/quinlan-lab/tapestry:dev tests/run_nextflow_trio_smoke.sh

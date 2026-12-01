@@ -8,7 +8,7 @@ import polars as pl
 import pysam
 import pyBigWig
 
-from trio_model_methylation import run
+from trio_model_methylation import run, write_allele_specific_cpg_beds
 
 
 class TrioModelTests(unittest.TestCase):
@@ -63,6 +63,30 @@ class TrioModelTests(unittest.TestCase):
                 for track in tracks:
                     with pyBigWig.open(str(track)) as bw:
                         self.assertEqual(bw.chroms(), {'chr22': 10})
+                self.assertEqual(len(list((out / 'igv/chr22').iterdir())), 6)
+                for uid, role in [('K', 'kid'), ('F', 'dad'), ('M', 'mom')]:
+                    annotation = out / 'igv' / 'chr22' / f'{uid}.allele-specific-cpgs.bed.gz'
+                    with pysam.TabixFile(str(annotation)) as tabix:
+                        rows = list(tabix.fetch())
+                    expected = frame.filter(pl.col(f'cpg_is_allele_specific_{role}')).select(
+                        '#chrom', 'start_cpg', 'end_cpg').rows()
+                    self.assertEqual([tuple([fields[0], int(fields[1]), int(fields[2])])
+                                      for fields in (row.split('\t') for row in rows)], expected)
+
+    def test_igv_preserves_null_measurements_duplicate_intervals_and_empty_tracks(self):
+        frame = pl.DataFrame({'chrom': ['chr22'] * 3, 'start_cpg': [0, 0, 4], 'end_cpg': [2, 2, 6],
+                              'cpg_is_allele_specific_kid': [True, True, False],
+                              'cpg_is_allele_specific_dad': [False, True, None],
+                              'cpg_is_allele_specific_mom': [False, False, False],
+                              'methylation_level_kid_model': [None, None, .5]})
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_allele_specific_cpg_beds(frame, 'chr22', ['K', 'F', 'M'], out)
+            for uid, count in [('K', 2), ('F', 1), ('M', 0)]:
+                with pysam.TabixFile(str(out / 'igv' / 'chr22' / f'{uid}.allele-specific-cpgs.bed.gz')) as tabix:
+                    rows = list(tabix.fetch())
+                    self.assertEqual(len(rows), count)
+                    self.assertTrue(all(row.split('\t')[:3] == ['chr22', '0', '2'] for row in rows))
 
 
 if __name__ == '__main__':

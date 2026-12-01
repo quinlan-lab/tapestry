@@ -1,6 +1,8 @@
 """Check scientific labels, unresolved spans, and indexes after the chr22 smoke run."""
 import argparse
 from pathlib import Path
+from urllib.parse import unquote, urljoin
+import xml.etree.ElementTree as ET
 import polars as pl
 import pyBigWig
 import pysam
@@ -60,7 +62,31 @@ def check(results, docker_runtime=False):
             assert reads.has_index()
             tagged = [r for r in reads.fetch('chr22', 20500000, 21500000) if r.has_tag('HP')]
             assert tagged
-    print('PASS: model labels, unresolved nulls, caller parity, nine BigWigs and BED/BAM indexes')
+    session_path = results / 'igv/chr22/trio.xml'
+    assert {path.name for path in session_path.parent.iterdir()} == {
+        'trio.xml', *(f'{uid}.allele-specific-cpgs.bed.gz{suffix}'
+                      for uid in ('NA12879', 'NA12877', 'NA12878') for suffix in ('', '.tbi'))}
+    session = ET.parse(session_path)
+    assert session.getroot().get('locus') == 'chr22:20500000-21500000'
+    resources = session.findall('./Resources/Resource')
+    assert len(resources) == 21
+    assert {r.attrib['path'] for r in resources} == {
+        track.attrib['id'] for track in session.findall('./Panel/Track')}
+    for resource in resources:
+        relative = resource.attrib['path']
+        path = (session_path.parent / unquote(relative)).resolve()
+        assert path.is_file(), path
+        assert urljoin('http://127.0.0.1:9123/igv/chr22/trio.xml', relative).startswith(
+            'http://127.0.0.1:9123/')
+    for role, uid in [('kid', 'NA12879'), ('dad', 'NA12877'), ('mom', 'NA12878')]:
+        annotation = results / 'igv' / 'chr22' / f'{uid}.allele-specific-cpgs.bed.gz'
+        with pysam.TabixFile(str(annotation)) as tabix:
+            rows = [row.split('\t') for row in tabix.fetch()]
+        expected = frame.filter(pl.col(f'cpg_is_allele_specific_{role}')).select(
+            '#chrom', 'start_cpg', 'end_cpg').rows()
+        assert [(row[0], int(row[1]), int(row[2])) for row in rows] == expected
+    assert len(list(output.glob('*.bed.gz'))) == 1, 'IGV annotations must publish under igv/'
+    print('PASS: model labels, unresolved nulls, caller parity, nine BigWigs, indexes and IGV session/annotations')
 
 
 if __name__ == '__main__':

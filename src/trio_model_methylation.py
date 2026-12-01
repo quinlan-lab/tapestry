@@ -19,6 +19,22 @@ from expand_to_all_cpgs_trio import (
 from write_data import add_bigwig_entries, write_methylation
 
 
+def write_allele_specific_cpg_beds(frame: pl.DataFrame, chrom: str, ids: list[str], out: Path):
+    """Write per-member BED4 tracks for sites annotated as allele-specific CpGs."""
+    destination = out / 'igv' / chrom
+    destination.mkdir(parents=True, exist_ok=True)
+    for role, uid in zip(('kid', 'dad', 'mom'), ids):
+        data = frame.filter(pl.col(f'cpg_is_allele_specific_{role}').fill_null(False)).select(
+            'chrom', 'start_cpg', 'end_cpg', pl.lit(f'{uid} allele-specific CpG').alias('name'))
+        bed = destination / f'{uid}.allele-specific-cpgs.bed'
+        data.write_csv(bed, separator='\t', include_header=False)
+        compressed = Path(str(bed) + '.gz')
+        pysam.tabix_compress(str(bed), str(compressed), force=True)
+        pysam.tabix_index(str(compressed), preset='bed', force=True)
+        bed.unlink()
+        logging.info('Wrote %d allele-specific CpG annotations: %s', data.height, compressed)
+
+
 def clip(frame, chrom, start, end):
     column = 'chrom' if 'chrom' in frame.columns else 'chromosome'
     return frame.filter((pl.col(column) == chrom) &
@@ -85,6 +101,7 @@ def run(args):
           'paternal_unresolved_rows': frame['paternal_haplotype'].null_count(),
           'maternal_unresolved_rows': frame['maternal_haplotype'].null_count()}
     (out / 'trio.model.qc.json').write_text(json.dumps(qc, indent=2) + '\n')
+    write_allele_specific_cpg_beds(frame, chrom, [args.kid_id, args.dad_id, args.mom_id], out)
     logging.info('Wrote model methylation, nine BigWigs, index and QC: %s', qc)
 
 
