@@ -240,6 +240,7 @@ process EXPAND_TRIO_MODEL {
     read_trio_ids "${ped}"
     bcftools view --regions "${annotation_target}" --regions-overlap 1 \\
         -Ov -o original-trio.vcf ${joint}
+    export PYTHONDONTWRITEBYTECODE=1
     export PYTHONPATH="${source_dir}:${source_dir}/util"
     export POLARS_MAX_THREADS="${task.cpus}"
     python3 "${source_dir}/trio_model_methylation.py" --model-dir "${models}" \\
