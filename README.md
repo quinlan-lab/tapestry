@@ -1,5 +1,8 @@
 # tapestry
 
+[![CI](https://github.com/quinlan-lab/tapestry/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/quinlan-lab/tapestry/actions/workflows/ci.yml?query=branch%3Amain)
+[![Container: GHCR dev](https://img.shields.io/badge/GHCR-dev-blue?logo=docker)](https://github.com/orgs/quinlan-lab/packages/container/package/tapestry)
+
 Trace PacBio HiFi CpG methylation to parental and founder haplotypes.
 Both Nextflow workflows use one published container image.
 Historical scripts and notebooks are archived under [`legacy/`](legacy/);
