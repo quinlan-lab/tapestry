@@ -20,29 +20,10 @@ nextflow run . -entry trio -profile docker \
   -resume
 ```
 
-Once Nextflow finishes, its session and indexed allele-specific CpG tracks are
-under `trio_dev_data/output/nextflow-trio/igv/chr22/`. Start the IGV server
-locally from the repository root, using the `.venv` installed from
-`requirements-dev.txt` (see [development dependencies](dependencies.md)):
-
-```bash
-.venv/bin/python src/serve_data_for_igv.py \
-  --data-dir trio_dev_data/output/nextflow-trio
-```
-
-Keep the server running. In IGV Desktop on the same computer, choose
-**File > Load from URL** and paste the session URL printed by the server:
-
-```text
-http://127.0.0.1:8000/igv/chr22/trio.xml
-```
-
-The XML uses IGV's hg38 reference
-and opens at the fixture's full 1 Mb target. To inspect the isolated paternal
-crossover, enter `chr22:20950000-20970000` in IGV's locus box. For a different
-server port, pass `--port PORT` and use that port in the URL. See
-[View in IGV](../README.md#view-in-igv) for track
-details and the remote CHPC setup.
+To view the results, follow [View in IGV](https://github.com/quinlan-lab/tapestry/blob/main/README.md#view-in-igv)
+using `trio_dev_data/output/nextflow-trio` as the data directory. If the server
+and IGV Desktop run on the same machine, skip the SSH tunnel. To inspect the
+isolated paternal crossover, zoom to `chr22:20950000-20970000`.
 
 Use the same pinned runtime when comparing phasing results. WhatsHap selects
 different reads in the Linux/Python 3.11 image and the original macOS/Python
