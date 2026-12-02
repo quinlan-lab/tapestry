@@ -1,7 +1,4 @@
-def resolvedPath(baseDir, value) {
-    def path = java.nio.file.Paths.get(value.toString())
-    return (path.isAbsolute() ? path : baseDir.resolve(path)).normalize().toAbsolutePath()
-}
+include { requiredFile; resolvedPath; shellQuote } from './common'
 
 
 def addMountRoot(roots, path) {
@@ -74,11 +71,7 @@ def validationMountOptions(inputs, containerEngine) {
 
 
 def requiredInputPath(options, name, optionName = name) {
-    def value = options[name]
-    if (!value) {
-        error "Missing required pipeline argument: --${optionName} <path>"
-    }
-    return file(value, checkIfExists: true).toAbsolutePath().toString()
+    return requiredFile(options[name], optionName).toAbsolutePath().toString()
 }
 
 
@@ -176,19 +169,19 @@ process VALIDATE_INPUTS {
 
     script:
     def referenceIndexOption = direct_inputs.referenceIndex
-        ? "--reference-index \"${direct_inputs.referenceIndex}\""
+        ? "--reference-index ${shellQuote(direct_inputs.referenceIndex)}"
         : ''
     def referenceGziOption = direct_inputs.referenceGzi
-        ? "--reference-gzi \"${direct_inputs.referenceGzi}\""
+        ? "--reference-gzi ${shellQuote(direct_inputs.referenceGzi)}"
         : ''
     def projectIdOption = direct_inputs.projectId
-        ? "--project-id \"${direct_inputs.projectId}\""
+        ? "--project-id ${shellQuote(direct_inputs.projectId)}"
         : ''
     def sampleOptions = direct_inputs.samples
-        .collect { sample -> "--sample \"${sample}\"" }
+        .collect { sample -> "--sample ${shellQuote(sample)}" }
         .join(' ')
     def regionsOption = direct_inputs.regions
-        ? "--regions \"${direct_inputs.regions}\""
+        ? "--regions ${shellQuote(direct_inputs.regions)}"
         : ''
     def bigwigOption = direct_inputs.bigwig ? '' : '--no-bigwig'
     """
@@ -582,7 +575,7 @@ process SUMMARIZE_TRANSMISSION_METHYLATION {
     path 'transmission-qc-summary.json', emit: summary
 
     script:
-    def all_cpg_args = all_cpg_beds.collect { bed -> "--all-cpgs \"${bed}\"" }.join(' ')
+    def all_cpg_args = all_cpg_beds.collect { bed -> "--all-cpgs ${shellQuote(bed)}" }.join(' ')
     """
     set -euo pipefail
     export PYTHONDONTWRITEBYTECODE=1
@@ -618,7 +611,7 @@ process WRITE_RESULTS_MANIFEST {
     path 'results-manifest.json', emit: results_manifest
 
     script:
-    def sample_qc_args = sample_qc.collect { qc -> "--sample-qc \"${qc}\"" }.join(' ')
+    def sample_qc_args = sample_qc.collect { qc -> "--sample-qc ${shellQuote(qc)}" }.join(' ')
     """
     set -euo pipefail
     test -s validation.success

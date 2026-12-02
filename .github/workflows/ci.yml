@@ -65,12 +65,13 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
 
-      - name: Check trio annotation region boundaries
+      - name: Check shared workflow helpers and trio annotation boundaries
         env:
           NXF_OFFLINE: "true"
           NXF_ANSI_LOG: "false"
         run: |
           cd "$RUNNER_TEMP"
+          nextflow run "$GITHUB_WORKSPACE/tests/workflow_common.nf"
           nextflow run "$GITHUB_WORKSPACE/tests/trio_annotation_target.nf"
 
       - name: Build pinned runtime image

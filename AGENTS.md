@@ -82,6 +82,8 @@ paths. Fixture-preparation scripts and their shared configuration live in
 - `main.nf`: parameter defaults and the named trio and pedigree entry points.
 - `workflows/trio.nf`, `workflows/pedigree.nf`: workflow-specific helpers,
   processes, validation, and orchestration. Workflow settings are explicit inputs.
+- `workflows/common.nf`: shared file validation, index discovery, path resolution,
+  and shell argument quoting used by the workflow modules.
 - `nextflow.config`: local/Docker/Apptainer/Slurm profiles; executor and resource
   policy belong here or in site-specific profiles.
 - `ROADMAP.md`, `completed.md`, `impl.md`: remaining work, completed work, and

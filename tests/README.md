@@ -5,6 +5,12 @@ them from the repository root with Docker and Nextflow installed. The
 `TAPESTRY_*_CONTAINER` variables select the image to test; substitute a local
 image such as `tapestry:dev` when testing a local build.
 
+## Shared workflow helpers
+
+Run `nextflow run tests/workflow_common.nf` to check file validation, literal
+filenames, index preference, path resolution, and shell argument quoting through
+the shared module and both workflow adapters. This check also runs in CI.
+
 ## Trio smoke test
 
 Prepare the checked-in chr22 fixture's reference once:

@@ -1,38 +1,14 @@
-def requiredFile(value, option) {
-    if (!value) {
-        error "Missing required trio argument: --${option} <path>"
-    }
-    def path = file(value, glob: false, checkIfExists: true)
-    if (!java.nio.file.Files.isRegularFile(path)) {
-        error "--${option} must be a file: ${path}"
-    }
-    return path
-}
-
-
-def findIndex(data, candidates) {
-    def index = candidates.collect { name -> data.resolveSibling(name) }
-        .find { path -> java.nio.file.Files.isRegularFile(path) }
-    if (index != null) {
-        return index
-    }
-    error "Missing index for ${data}. Expected one of: ${candidates.join(', ')}"
-}
+include { requiredFile; findIndex; shellQuote } from './common'
 
 
 def indexedBam(value, option) {
-    def bam = requiredFile(value, option)
+    def bam = requiredFile(value, option, 'trio')
     def name = bam.name
     if (!name.endsWith('.bam')) {
         error "--${option} must be a BAM file: ${bam}"
     }
     def stem = name - ~/\.bam$/
     return [bam, findIndex(bam, ["${name}.bai", "${stem}.bai", "${name}.csi", "${stem}.csi"])]
-}
-
-
-def shellQuote(value) {
-    return "'" + value.toString().replace("'", "'\"'\"'") + "'"
 }
 
 
@@ -333,10 +309,10 @@ workflow TRIO {
             error '--min-coverage and --trio-min-mapq must be non-negative integers'
         }
     }
-    def ped = requiredFile(inputs.ped, 'ped')
-    def joint = requiredFile(inputs.jointVcf, 'joint-vcf')
+    def ped = requiredFile(inputs.ped, 'ped', 'trio')
+    def joint = requiredFile(inputs.jointVcf, 'joint-vcf', 'trio')
     def joint_files = [joint, findIndex(joint, ["${joint.name}.csi", "${joint.name}.tbi"])]
-    def reference = requiredFile(inputs.reference, 'reference-fasta')
+    def reference = requiredFile(inputs.reference, 'reference-fasta', 'trio')
     def reference_files = [reference, findIndex(reference, ["${reference.name}.fai"])]
     if (reference.name.endsWith('.gz') || reference.name.endsWith('.bgz')) {
         reference_files.add(findIndex(reference, ["${reference.name}.gzi"]))
