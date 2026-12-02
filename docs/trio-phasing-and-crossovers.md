@@ -10,7 +10,7 @@
   If both parents switch between the same
   markers, the workflow records one candidate per parent.
 
-  For each child and chromosome, the workflow compares crossover candidates from both
+  For each child and chromosome, the workflow clusters crossover candidates from both
   parents. A candidate
   is flagged `clustered` if its smallest gap to another candidate is at most
   `--crossover-distance-bp`. Linked candidates form one cluster even if the
