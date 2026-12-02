@@ -105,13 +105,6 @@ server's `--port` and use the same port in the tunnel and URL.
 <details>
 <summary><strong>Trio output column definitions</strong></summary>
 
-A **hap-map block** is a genomic interval over which the workflow assigns the
-child's paternal or maternal haplotype to one of the corresponding parent's two
-haplotypes. The interval is the overlap of one child phase set and one parent
-phase set, with unresolved crossover spans excluded. Within each block, the
-workflow uses informative SNVs belonging to those two phase sets to choose the
-best-matching parental haplotype.
-
 Column | Definition
 :--- | :---
 chrom | chromosome on which CpG site is found
@@ -135,7 +128,7 @@ total_read_count_mom_C | number of reads from mom's haplotype C (hap1)
 total_read_count_mom_D | number of reads from mom's haplotype D (hap2)
 methylation_level_mom_C_model | model-based methylation level on mom's haplotype C
 methylation_level_mom_D_model | model-based methylation level on mom's haplotype D
-start_hap_map_block_pat | start of the paternal hap-map block
+start_hap_map_block_pat | start of the paternal **hap-map block**. A hap-map block is the overlap of one child phase set and one phase set from the corresponding parent, with unresolved crossover spans excluded. Within each block, informative SNVs belonging to both phase sets determine which of the parent's two haplotypes best matches the child's paternal or maternal haplotype.
 end_hap_map_block_pat | end of the paternal hap-map block
 paternal_haplotype | which of dad's haplotypes (A or B) corresponds to the kid's paternal haplotype in this block
 paternal_concordance | bit-vector concordance between the kid's paternal allele sequence and dad's assigned haplotype (A or B) over the het SNVs in the paternal hap-map block. Both vectors come from the same `whatshap phase --ped` run. The assigned haplotype is defined as whichever of dad's two haplotypes gives the higher concordance, so the value lies in `[0.5, 1.0]` by construction
