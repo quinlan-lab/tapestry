@@ -165,8 +165,7 @@ to compare methylation between parents and children selected for processing.
   and [Kronenberg et al. (2024 preprint)](https://www.biorxiv.org/content/10.1101/2024.10.02.616333v1.full.pdf)
   phase variants using inheritance vectors. They infer those vectors with Merlin
   and an HMM, respectively, rather than `gtg-ped-map`.
-- [Supporting documentation](docs/README.md): the pedigree diagram, WhatsHap
-  evidence, and human review records.
+- [Supporting documentation](docs/README.md)
 - [Wiki](wiki/): scientific walkthroughs.
 - [Analysis index](analysis/README.md): reproducible experiments and figures.
 - [Roadmap](ROADMAP.md) and [completed work](completed.md): release gates,
