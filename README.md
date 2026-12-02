@@ -64,95 +64,43 @@ Outputs are chromosome-specific under `--outdir`.
 | `per_chrom_methylation/CHROM/` | `trio.dna-methylation.all_cpgs.sorted.bed.gz` and `.tbi`, six haplotype and three combined BigWigs, `trio.model.qc.json` |
 | `igv/CHROM/` | `trio.xml` session and three per-member `SAMPLE.allele-specific-cpgs.bed.gz` tracks with `.tbi` indexes |
 
-### View a full CHPC trio run in IGV
+### View in IGV
 
-For a full chr22 run, use the trio command above with `-profile slurm,apptainer`,
-your full input files, and `--chromosomes chr22`; omit `--region`. For all
-autosomes, use `--chromosomes "$(printf 'chr%s,' {1..21})chr22"` and a separate
-`--outdir`. These commands use the full workflow, including model methylation.
+Each trio run publishes one IGV Desktop session per chromosome at
+`<outdir>/igv/CHROM/trio.xml`, linking phased variants, haplotagged reads,
+haplotype maps, model methylation BigWigs (0–1 scale), and allele-specific CpG
+tracks. The CpG tracks mark heterozygous SNVs, not differential methylation.
 
-Nextflow automatically publishes a chromosome-specific IGV Desktop XML session
-and allele-specific CpG tracks under `<outdir>/igv/CHROM/`.
-`EXPAND_TRIO_MODEL` writes the annotation BEDs alongside methylation outputs;
-the separate `CREATE_TRIO_IGV_SESSION` stage then writes `trio.xml`.
-Sample IDs and the initial locus come from the run's PED and chromosome/region
-target. For a full chr22 run,
-the session is `<outdir>/igv/chr22/trio.xml`; zoom to a short interval in IGV to
-inspect individual reads and CpGs. A genome-wide run produces one session per
-chromosome; load the session for the chromosome you want to inspect.
+After the workflow finishes:
 
-Each chromosome directory contains seven files, for example:
+1. From the repository root on a host with access to the results, start the server:
 
-```text
-igv/chr22/
-├── trio.xml
-├── NA12879.allele-specific-cpgs.bed.gz
-├── NA12879.allele-specific-cpgs.bed.gz.tbi
-├── NA12877.allele-specific-cpgs.bed.gz
-├── NA12877.allele-specific-cpgs.bed.gz.tbi
-├── NA12878.allele-specific-cpgs.bed.gz
-└── NA12878.allele-specific-cpgs.bed.gz.tbi
-```
+   ```bash
+   .venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/trio-results
+   ```
 
-Sample IDs come from the PED. BAMs, VCFs, BigWigs, and haplotype maps are
-referenced from their existing output directories.
+2. On your laptop, tunnel to **the host running the server**:
 
-After Nextflow finishes publishing, start the range server on a CHPC host that
-can read the results. From the repository root, using the local `.venv` from
-`requirements-dev.txt`:
+   ```bash
+   ssh -N -L 127.0.0.1:8000:127.0.0.1:8000 USER@CHPC_HOST
+   ```
 
-```bash
-.venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/trio-results
-```
+   For a compute node, add `-J USER@LOGIN_HOST` and target `USER@COMPUTE_HOST`.
+   Keep the allocation, server, and tunnel running.
 
-The server prints the available session URLs in chromosome order, using its
-selected port. Copy the URL for the chromosome you want to view.
+3. In IGV Desktop, use **hg38**, choose **File > Load from URL**, and paste the
+   chromosome's session URL printed by the server, for example:
 
-On your laptop, tunnel to the **same host running the server**:
+   ```text
+   http://127.0.0.1:8000/igv/chr22/trio.xml
+   ```
 
-```bash
-ssh -N -L 127.0.0.1:8000:127.0.0.1:8000 USER@CHPC_HOST
-```
+Zoom to a short interval to inspect reads and CpGs. Select base-modification
+coloring on a BAM to view methylation instead of phase-set coloring.
 
-If the server is on an allocated compute node, use your site's permitted SSH
-route to that node (for example `ssh -J USER@LOGIN_HOST -N -L
-127.0.0.1:8000:127.0.0.1:8000 USER@COMPUTE_HOST`). Keep that allocation, the
-server, and the tunnel running while browsing. The server binds only to loopback.
-
-In IGV Desktop on your laptop, choose **File > Load from URL** and enter:
-
-```text
-http://127.0.0.1:8000/igv/chr22/trio.xml
-```
-
-IGV loads both the XML session and its tracks through the SSH tunnel; no manual
-download or `scp` is needed. For another chromosome, load its corresponding
-`igv/CHROM/trio.xml` URL. Track paths in the XML are relative to its location under
-`igv/CHROM/`, so IGV uses the session URL's host and port for all tracks and indexes.
-Keep the XML in that directory. Use IGV's hg38 reference. For a different port,
-set the server's `--port`, forward that port, and use it in the session URL;
-the XML does not need regenerating.
-
-Each session includes the phased trio VCF, crossover candidates, three
-haplotagged BAMs grouped by phase and colored by `PS`, paternal/maternal maps and
-mismatch VCFs, and nine model BigWigs: child combined/pat/mat, father
-combined/A/B, mother combined/C/D. BigWigs use a fixed 0–1 scale. Zoom to a short
-interval to inspect reads and CpG-level methylation. Sample-specific track names
-include both the sample ID and role (`kid`, `dad`, or `mom`), as in the
-[legacy trio examples](legacy/README.md#step-3-of-trio-workflow-phasing-count--and-model-based-dna-methylation-in-kid-to-parental-haplotypes).
-In IGV, select base-modification coloring on a BAM to inspect its retained
-`MM`/`ML` tags instead of the initial phase-set coloring.
-
-The three indexed allele-specific CpG BED tracks are generated directly from
-the annotated table in `EXPAND_TRIO_MODEL`, without rereading it. They copy the
-existing per-member `cpg_is_allele_specific_*` flags and CG intervals, including
-sites without methylation measurements; they denote overlapping heterozygous
-SNVs, not a test of differential methylation. Nextflow trio outputs contain
-model methylation; the historical count tracks are not produced.
-
-The server serves this output directory directly, including indexes and XML;
-large BAM/BigWig/bgzip data require byte-range requests rather than whole-file
-downloads. No genomic data need to be copied to your laptop.
+Tracks load through the tunnel without downloads. Keep the XML under
+`igv/CHROM/` so its relative track links resolve. To change ports, set the
+server's `--port` and use the same port in the tunnel and URL.
 
 <details>
 <summary><strong>Trio output column definitions</strong></summary>
