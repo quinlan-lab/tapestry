@@ -1,14 +1,5 @@
 # Pedigree output column definitions
 
-BED coordinates are zero-based, half-open. Read each file's header for its
-emitted columns and metadata. The pedigree table contains model methylation;
-count measurement fields are retained as nulls.
-
-The BED header records run metadata in `##` lines and column names on the final
-`#chrom` line. BED coordinates are zero-based, half-open.
-
-Definitions of column headings:
-
 Column | Definition
 :--- | :---
 chrom | chromosome on which CpG site is found
