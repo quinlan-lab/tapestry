@@ -105,6 +105,13 @@ server's `--port` and use the same port in the tunnel and URL.
 <details>
 <summary><strong>Trio output column definitions</strong></summary>
 
+A **hap-map block** is a genomic interval over which the workflow assigns the
+child's paternal or maternal haplotype to one of the corresponding parent's two
+haplotypes. The interval is the overlap of one child phase set and one parent
+phase set, with unresolved crossover spans excluded. Within each block, the
+workflow uses informative SNVs belonging to those two phase sets to choose the
+best-matching parental haplotype.
+
 BED coordinates are zero-based, half-open. Read each file's header for its
 emitted columns and metadata. The trio table contains model methylation only.
 
