@@ -112,12 +112,6 @@ phase set, with unresolved crossover spans excluded. Within each block, the
 workflow uses informative SNVs belonging to those two phase sets to choose the
 best-matching parental haplotype.
 
-BED coordinates are zero-based, half-open. Read each file's header for its
-emitted columns and metadata. The trio table contains model methylation only.
-
-The BED header includes run metadata in `##source=` and column names on the
-final `#chrom` line.
-
 Column | Definition
 :--- | :---
 chrom | chromosome on which CpG site is found
