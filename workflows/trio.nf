@@ -268,21 +268,26 @@ process CREATE_TRIO_IGV_SESSION {
 
 
 def phasingTargets(chromosomeList, region) {
-    if (!chromosomeList) {
-        error 'Trio phasing requires --chromosomes <chr1,chr2,...>'
+    if (!chromosomeList && !region) {
+        error 'Trio phasing requires --chromosomes <chr1,chr2,...> or --region CHROM:START-END'
     }
-    def chromosomes = chromosomeList.toString().split(',', -1).collect { chrom -> chrom.trim() }
-    if (!chromosomes.every { chrom -> chrom ==~ /[A-Za-z0-9_][A-Za-z0-9_.-]*/ } ||
+    def chromosomeName = /[A-Za-z0-9_][A-Za-z0-9_.-]*/
+    def chromosomes = chromosomeList == null ? [] : chromosomeList.toString().split(',', -1).collect { it.trim() }
+    if (!chromosomes.every { chrom -> chrom ==~ chromosomeName } ||
             chromosomes.size() != chromosomes.toSet().size()) {
         error '--chromosomes must be a comma-separated list of unique chromosome names'
     }
     if (region) {
-        def interval = region.toString() =~ /^([^:]+):([1-9][0-9]*)-([1-9][0-9]*)$/
-        if (!interval.matches() || chromosomes != [interval[0][1]] ||
+        def interval = region.toString() =~ /^(${chromosomeName}):([1-9][0-9]*)-([1-9][0-9]*)$/
+        if (!interval.matches() ||
                 interval[0][2].toBigInteger() > interval[0][3].toBigInteger()) {
-            error '--region must be CHROM:START-END with one-based inclusive coordinates on the only requested chromosome'
+            error '--region must be CHROM:START-END with one-based inclusive coordinates'
         }
-        return [tuple(chromosomes.first(), region.toString())]
+        def chrom = interval[0][1]
+        if (chromosomes && chromosomes != [chrom]) {
+            error '--chromosomes must contain only the chromosome named in --region'
+        }
+        return [tuple(chrom, region.toString())]
     }
     def autosomes = chromosomes.findAll { chrom -> chrom ==~ /chr[0-9]+/ }
     def other_chromosomes = chromosomes - autosomes

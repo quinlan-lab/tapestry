@@ -46,8 +46,8 @@ hap2=maternal; father hap1/hap2=A/B; mother hap1/hap2=C/D.
 
 | Option | Default / purpose |
 |---|---|
-| `--chromosomes chr1,chr2,...` | Required chromosome list; processed in parallel |
-| `--region chr22:20500000-21500000` | Optional one-based inclusive interval; requires a single matching chromosome |
+| `--chromosomes chr1,chr2,...` | Required for whole-chromosome runs. Multiple chromosomes are processed in parallel. |
+| `--region chr22:20500000-21500000` | One-based inclusive interval. If you also supply `--chromosomes`, it must contain only the chromosome named in the interval. |
 | `--min-coverage` | `10` |
 | `--min-mapq` | `1` |
 | `--crossover-distance-bp` | `10000` bp; groups predicted crossover intervals separated by this distance or less. Parental haplotype assignments are left unresolved across each group for the affected parent(s). |

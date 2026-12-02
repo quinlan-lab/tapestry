@@ -79,7 +79,7 @@ common=(
     --child-bam "$fixture/NA12879.GRCh38.haplotagged.bam"
     --father-bam "$fixture/NA12877.GRCh38.haplotagged.bam"
     --mother-bam "$fixture/NA12878.GRCh38.haplotagged.bam"
-    --chromosomes chr22 --region chr22:20500000-21500000
+    --region chr22:20500000-21500000
     --min-mapq 1
     --outdir results
 )

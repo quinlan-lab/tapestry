@@ -15,7 +15,7 @@ nextflow run . -entry trio -profile docker \
   --child-bam "$fixture/NA12879.GRCh38.haplotagged.bam" \
   --father-bam "$fixture/NA12877.GRCh38.haplotagged.bam" \
   --mother-bam "$fixture/NA12878.GRCh38.haplotagged.bam" \
-  --chromosomes chr22 --region chr22:20500000-21500000 \
+  --region chr22:20500000-21500000 \
   --outdir trio_dev_data/output/nextflow-trio \
   -resume
 ```
