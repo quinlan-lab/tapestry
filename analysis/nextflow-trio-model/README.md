@@ -103,7 +103,7 @@ PNG styling byte for byte.
 trio_dev_data/output/nextflow-trio-model/
 ├── per_chrom_phased/           Indexed pedMEC VCF, raw report, screened TSV/BED
 ├── per_chrom_hap_maps/chr22/   Parental maps and separate mismatch tracks
-├── per_chrom_model/chr22/      Re-haplotagged BAMs and raw model BEDs on rerun
+├── per_chrom_calling/chr22/      Re-haplotagged BAMs and raw model BEDs on rerun
 ├── per_chrom_methylation/chr22/  All-CpG BED/index, nine BigWigs, QC
 ├── phase-blocks/              Sample block lists, stats, phase-blocks.png
 ├── crossover-brackets.png     Cluster and isolated candidate, separate zooms

@@ -29,7 +29,7 @@ class TrioIgvTests(unittest.TestCase):
         self.assertEqual({track.get('id') for track in tracks}, {r.get('path') for r in resources})
         paths = {r.get('path') for r in resources}
         self.assertIn('../../per_chrom_phased/chr22.phased.vcf.gz', paths)
-        self.assertIn('../../per_chrom_model/chr22/haplotagged/kid.haplotagged.bam', paths)
+        self.assertIn('../../per_chrom_calling/chr22/haplotagged/kid.haplotagged.bam', paths)
         for role, uid in zip(('kid', 'dad', 'mom'), self.ids):
             panel_tracks = session.findall(f'./Panel[@name="Panel_{role}"]/Track')
             self.assertEqual(len(panel_tracks), 9 if role == 'kid' else 5)

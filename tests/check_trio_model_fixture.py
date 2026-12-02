@@ -40,7 +40,7 @@ def check(results, docker_runtime=False):
     for role, labels in [('kid', ('kid_pat', 'kid_mat')), ('dad', ('dad_A', 'dad_B')),
                          ('mom', ('mom_C', 'mom_D'))]:
         for hap, label in enumerate(labels, 1):
-            raw = read_meth_level(results / f'per_chrom_model/chr22/model/{role}.hap{hap}.bed.gz', 'model')
+            raw = read_meth_level(results / f'per_chrom_calling/chr22/model/{role}.hap{hap}.bed.gz', 'model')
             observed = frame.filter(pl.col(f'methylation_level_{label}_model').is_not_null())
             assert observed.height > 0, label
             joined = observed.join(raw, left_on=['#chrom', 'start_cpg'], right_on=['chromosome', 'start'])
@@ -48,7 +48,7 @@ def check(results, docker_runtime=False):
             assert joined[f'methylation_level_{label}_model'].equals(joined['methylation_level'])
     with pysam.TabixFile(str(bed)) as tabix:
         assert list(tabix.fetch('chr22', 20959351, 20961970))
-    for model_bed in (results / 'per_chrom_model/chr22/model').glob('*.bed.gz'):
+    for model_bed in (results / 'per_chrom_calling/chr22/model').glob('*.bed.gz'):
         with pysam.TabixFile(str(model_bed)) as tabix:
             assert list(tabix.fetch('chr22'))
     tracks = list(output.glob('*.bw'))
@@ -57,7 +57,7 @@ def check(results, docker_runtime=False):
         with pyBigWig.open(str(track)) as bw:
             assert 'chr22' in bw.chroms()
             assert bw.intervals('chr22')
-    for bam in (results / 'per_chrom_model/chr22/haplotagged').glob('*.bam'):
+    for bam in (results / 'per_chrom_calling/chr22/haplotagged').glob('*.bam'):
         with pysam.AlignmentFile(str(bam)) as reads:
             assert reads.has_index()
             tagged = [r for r in reads.fetch('chr22', 20500000, 21500000) if r.has_tag('HP')]

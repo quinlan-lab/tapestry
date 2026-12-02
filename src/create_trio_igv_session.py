@@ -50,7 +50,7 @@ def build_session(root: Path, chrom: str, ids: list[str],
     for i, (role, uid, labels) in enumerate(zip(('kid', 'dad', 'mom'), ids,
                                                (('pat', 'mat'), ('A', 'B'), ('C', 'D')))):
         panel = ET.SubElement(session, 'Panel', name=f'Panel_{role}', height='450')
-        add_track(resources, panel, session_dir, root / 'per_chrom_model' / chrom / 'haplotagged' / f'{role}.haplotagged.bam',
+        add_track(resources, panel, session_dir, root / 'per_chrom_calling' / chrom / 'haplotagged' / f'{role}.haplotagged.bam',
                   f'{uid} ({role}) haplotagged reads', 'bam')
         for label, color in zip(('combined', *labels), ('0,128,0', '0,0,255', '255,0,0')):
             add_track(resources, panel, session_dir, methylation / f'{uid}.dna-methylation.{label}.model.hg38.bw',

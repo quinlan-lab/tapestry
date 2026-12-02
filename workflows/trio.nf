@@ -137,7 +137,7 @@ process MATCH_TRIO_BIT_VECTORS {
 process CALL_TRIO_MODEL {
     tag "${target}"
     label 'trio_model_calling'
-    publishDir "${publish_root}/per_chrom_model/${chrom}", mode: 'copy', overwrite: true
+    publishDir "${publish_root}/per_chrom_calling/${chrom}", mode: 'copy', overwrite: true
 
     input:
     tuple val(chrom), path(vcf), path(index), val(target)
