@@ -3,23 +3,18 @@
 [![CI](https://github.com/quinlan-lab/tapestry/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/quinlan-lab/tapestry/actions/workflows/ci.yml?query=branch%3Amain)
 [![Container: GHCR dev](https://img.shields.io/badge/GHCR-dev-blue?logo=docker)](https://github.com/orgs/quinlan-lab/packages/container/package/tapestry)
 
-Trace PacBio HiFi CpG methylation to parental and founder haplotypes.
-Both Nextflow workflows use one published container image.
-Historical scripts and notebooks are archived under [`legacy/`](legacy/);
-see its [README](legacy/README.md) for replacements and limitations.
-
-Nextflow orchestrates the maintained Python commands and shared modules in
-[`src/`](src/README.md).
+Nextflow workflows to trace PacBio HiFi CpG methylation to parental and founder haplotypes.
 
 | Workflow | Inputs | Command |
 |---|---|---|
 | [Trio](#trio-workflow) | Trio PED, joint VCF, three BAMs, reference | `nextflow run . -entry trio -profile docker ...` |
 | [Pedigree](#pedigree-workflow) | Completed family-WDL `outputs.json`, PED, GRCh38 reference | `nextflow run . -entry pedigree -profile docker ...` |
 
-**Migrating existing commands:** WDL-output runs now require `-entry pedigree`.
-Trio runs now require `-entry trio`; `--container` is the image override for both modes.
-Changes to entry-point names or workflow module layout may invalidate older
-task caches; new runs resume normally with `-resume`.
+Nextflow orchestrates the maintained Python commands and shared modules in
+[`src/`](src/README.md).
+Both workflows use our published image by default. Use `--container` to pin a
+specific image version, select a local development build, or provide an Apptainer
+SIF file.
 
 ## Setup: one image for both workflows
 
