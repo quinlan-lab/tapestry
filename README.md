@@ -68,8 +68,8 @@ Outputs are chromosome-specific under `--outdir`.
 
 Each trio run publishes one IGV Desktop session per chromosome at
 `<outdir>/igv/CHROM/trio.xml`, linking phased variants, haplotagged reads,
-haplotype maps, model methylation BigWigs (0–1 scale), and allele-specific CpG
-tracks. The CpG tracks mark heterozygous SNVs, not differential methylation.
+haplotype maps, model-based methylation BigWigs (0–1 scale), and allele-specific CpG
+tracks.
 
 After the workflow finishes:
 
