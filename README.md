@@ -113,62 +113,27 @@ cpg_is_allele_specific_mom | does the CpG dinucleotide appear in the reads of on
 <details>
 <summary><strong>Trio phasing, crossover rules, and output details</strong></summary>
 
-For each chromosome, `PHASE_TRIO_CHROMOSOME` subsets the joint VCF, applies the
-provisional filter (PASS or `.`, QUAL ≥20, called genotypes with GQ ≥20 and
-DP ≥10 in all three samples), clears existing phase, and runs pedMEC. It
-publishes `<chrom>.phased.vcf.gz`, `<chrom>.phased.vcf.gz.tbi`, and
-WhatsHap’s raw `<chrom>.recombination.txt` report under
-`<outdir>/per_chrom_phased/`.
-
-`SCREEN_TRIO_CROSSOVERS` reads the raw report and emits one record per parent
-whose transmitted haplotype switches between the two variant markers reported
-by WhatsHap. Each record spans both flanking markers. If both parents switch
-in one raw row, each parent gets its own record for that interval.
-
-For each record, the process finds the smallest gap to another inferred
-crossover for the same child and chromosome, considering both parents. For
-disjoint intervals, the gap is the later interval’s left marker position minus
-the earlier interval’s right marker position. Intervals that overlap or share
-a marker have a gap of zero. The process sets `clustered` to 1 when the smallest
-gap is at most `--crossover-distance-bp` and to 0 otherwise. The cutoff is a
-non-negative integer that defaults to 10,000 bp. See the
-[chr22 experiment](analysis/crossover_experiments/README.md).
-
-The process publishes all inferred crossovers with their `clustered` flags in
-`<chrom>.crossovers.tsv` and `<chrom>.crossovers.bed` alongside the raw report.
-The TSV records the two one-based marker positions, the parent, the transmitted
-haplotype at each marker, the WhatsHap recombination cost, and `nearest_gap_bp`.
-The BED spans the same markers in zero-based half-open coordinates and puts
-the event ID in column 4, the gap in column 10, and the flag in column 11.
-When a crossover has no neighbor, the gap is blank in TSV and `.` in BED.
-Configure process resources with the `trio_crossover_screening` label.
-
-After screening, `MATCH_TRIO_BIT_VECTORS` pairs each chromosome's phased VCF
-with its screened TSV, generates the trio's WhatsHap block lists, and runs
-the crossover-aware matcher with the same distance cutoff. It publishes the
-following files under `<outdir>/per_chrom_hap_maps/<chrom>/` for each parent.
-
-- `<child>.hap-map-blocks.<paternal|maternal>.bed.gz` with its tabix index and
-  BED column header file. The fourth BED field contains the parental haplotype,
-  concordance, and informative SNV count.
-- `<child>.bit-vector-sites-mismatches.<paternal|maternal>.bed` with its column
-  header file, plus an indexed VCF for visualization. A parent with zero
-  mismatches has an empty BED and a header-only VCF.
-
-`CALL_TRIO_MODEL` strips pre-existing HP/PS tags, retains MM/ML, haplotags
-all three BAMs against the chromosome's pedMEC VCF, indexes them, and runs
-pb-CpG-tools with `--pileup-mode model`, `--min-coverage 10` and `--min-mapq 1`.
-Override the latter two with `--min-coverage` and `--min-mapq`.
-Resources come from the `trio_model_calling` and `trio_model_expansion` labels.
-
-`EXPAND_TRIO_MODEL` consumes the screened paternal/maternal maps, retaining
-child hap1=paternal, hap2=maternal; father hap1/hap2=A/B; mother hap1/hap2=C/D.
-Each unresolved side has null haplotype measurements and coverage; combined
-model measurements remain available. Original joint-call SNVs, including those
-excluded from phasing, annotate allele-specific CpGs. No count measurement is
-created. Reference CpGs and sample-only combined CpGs are retained, including
-uncovered sites. A region restricts final CpGs by cytosine coordinate; annotation
-also includes the following G base. Final intervals span the CG dinucleotide; BigWigs span the cytosine base and use a 0–1 scale.
+- **Phasing.** WhatsHap pedMEC phases each chromosome from scratch using
+  PASS or `.` sites with QUAL ≥20 and called genotypes with GQ ≥20 and DP ≥10
+  in all three samples. The workflow replaces BAM HP/PS tags, preserves MM/ML,
+  and calls methylation with pb-CpG-tools in model mode.
+- **Crossovers.** Each parental switch spans both flanking markers. Compare
+  interval edges across both parents for the same child and chromosome.
+  Overlapping intervals and shared markers have zero gap. Each event within
+  `--crossover-distance-bp` (default 10,000) of another is flagged `clustered`.
+  Clusters can chain across multiple switches. The full span of each cluster
+  or isolated switch is unresolved for every parent with a switch in it.
+  [chr22 crossover experiment](analysis/crossover_experiments/README.md)
+- **Reports.** The raw WhatsHap report accompanies the screened TSV and BED.
+  The TSV uses one-based marker positions and leaves `nearest_gap_bp` blank
+  when there is no other event for that child and chromosome. The BED uses
+  zero-based half-open intervals and shows missing gaps as `.`.
+- **Methylation.** Unresolved sides have null haplotype measurements and
+  coverage. Combined calls remain available. The output retains reference CpGs
+  (including uncovered sites) and sample-only CpGs from combined calls.
+  Allele-specific CpG annotations use the original joint calls. Region selection
+  uses the cytosine coordinate and annotation includes the following G. BED
+  intervals span both bases, and BigWigs span the cytosine and use a 0–1 scale.
 
 </details>
 
