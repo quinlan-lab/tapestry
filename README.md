@@ -61,7 +61,7 @@ Outputs are chromosome-specific under `--outdir`.
 | `per_chrom_phased/` | Indexed phased VCF, raw recombination report, screened crossover TSV/BED |
 | `per_chrom_hap_maps/CHROM/` | Paternal/maternal maps, mismatch BEDs/VCFs, headers/indexes, full-precision `*.hap-map.tsv` |
 | `per_chrom_calling/CHROM/` | Indexed haplotagged BAMs and pb-CpG-tools caller outputs |
-| `per_chrom_methylation/CHROM/` | `trio.dna-methylation.all_cpgs.sorted.bed.gz` and `.tbi`, six haplotype and three combined model BigWigs, `trio.model.qc.json` |
+| `per_chrom_methylation/CHROM/` | `trio.dna-methylation.all_cpgs.sorted.bed.gz` and `.tbi`, six haplotype and three combined BigWigs, `trio.model.qc.json` |
 | `igv/CHROM/` | `trio.xml` session and three per-member `SAMPLE.allele-specific-cpgs.bed.gz` tracks with `.tbi` indexes |
 
 Unresolved sides retain null haplotype measurements and coverage; combined
