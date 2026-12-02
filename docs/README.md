@@ -1,7 +1,20 @@
 # Supporting documentation
 
 See the [main README](../README.md) for current Nextflow commands, shared-image
-setup, and output-column definitions.
+setup, and workflow inputs.
+
+## Trio workflow
+
+- [Trio output column definitions](trio-output-columns.md)
+- [Trio phasing, crossover rules, and output details](trio-phasing-and-crossovers.md)
+- [Run the checked-in chr22 example](trio-chr22-example.md)
+
+## Pedigree workflow
+
+- [Pedigree output column definitions](pedigree-output-columns.md)
+- [Explore ancestry and transmission QC](pedigree-ancestry-and-transmission-qc.md)
+
+## Additional documentation
 
 - [Dependency guide](dependencies.md): runtime, developer, and CI environments,
   with the audit of the former full-environment requirements file.
