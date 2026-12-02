@@ -134,6 +134,8 @@ WDL's model-based methylation calls to founder haplotypes.
 | `--mismatch-window-bp` | `50` bp around phasing mismatches |
 | `--bigwig false` | Disables BigWigs (enabled by default) |
 
+[Advanced pedigree options for inheritance phasing and transmission QC](docs/pedigree-advanced-options.md)
+
 Outputs are organized under `--outdir`:
 
 | Path | Contents |
