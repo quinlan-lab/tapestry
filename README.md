@@ -16,55 +16,13 @@ Both workflows use our published image by default. Use `--container` to pin a
 specific image version, select a local development build, or provide an Apptainer
 SIF file.
 
-## Setup: one image for both workflows
-
-Run from a repository checkout with Nextflow **24.04.2 or later** and Docker.
-Nextflow runs on the host; Docker automatically pulls
-`ghcr.io/quinlan-lab/tapestry:dev` and supplies the scientific tools, including
-WhatsHap **2.8**, samtools **1.21**, and pb-CpG-tools **3.0.0**. No local Python
-setup or image build is required. Images target **Linux amd64**; Apple Silicon
-requires amd64 emulation. Docker tasks use the launching user's UID/GID.
-Nextflow execution reports go to `.nextflow-reports/` in the launch directory;
-`-with-*` options can redirect them.
-
-For **CHPC/Slurm**, replace `-profile docker` with `-profile slurm,apptainer`.
-Configure your site's account, queue, and resources in a local Nextflow config;
-see [nextflow.config](nextflow.config). To use a SIF already on shared storage:
-
-```bash
-apptainer pull tapestry.sif docker://ghcr.io/quinlan-lab/tapestry:dev
-# Add --container /absolute/path/to/tapestry.sif to either workflow command.
-```
-
-The [GHCR package](https://github.com/orgs/quinlan-lab/packages/container/package/tapestry)
-provides the moving `dev` tag and `sha-<full-git-commit>` tags. CI publishes only
-after checks pass on main-branch pushes or manual runs, recording image digests
-in the publishing job summary. Pin an exact image for reproducible runs with
-`--container ghcr.io/quinlan-lab/tapestry@sha256:<digest>`. `dev` is a development
-image, not a stable release. Cluster verification and release gates are tracked
-in [ROADMAP.md](ROADMAP.md).
-
-<details>
-<summary><strong>Build locally or use installed tools</strong></summary>
-
-```bash
-docker build --platform linux/amd64 -t tapestry:dev .
-# Add --container tapestry:dev to either Docker workflow command.
-```
-
-The [Dockerfile](Dockerfile) and [requirements.txt](requirements.txt) pin the
-shared runtime dependencies; samtools and pb-CpG-tools archives are SHA-256
-checked. Without a container profile, provide these tools and Python dependencies
-on each worker's `PATH`. For local development dependencies, see the
-[dependency guide](docs/dependencies.md).
-
-</details>
-
 ## Trio workflow
 
 Supply a six-column PED defining one trio, an indexed joint VCF, three indexed
 BAMs with read-group `SM` tags matching the PED IDs, and an indexed reference.
-BAMs must retain the `MM`/`ML` methylation tags. Keep `.bai`/`.csi` BAM indexes,
+BAMs must contain `MM`/`ML` methylation tags, which pb-CpG-tools uses to calculate
+haplotype-specific CpG methylation scores. Preserve these tags during alignment
+and BAM processing. Keep `.bai`/`.csi` BAM indexes,
 `.tbi`/`.csi` VCF indexes, and the reference `.fai` beside their files; a BGZF
 FASTA also needs its `.gzi`.
 
@@ -82,7 +40,7 @@ nextflow run . -entry trio -profile docker \
 ```
 
 The workflow runs WhatsHap pedMEC, screens crossovers, matches parental
-haplotypes, haplotags all three BAMs, calls model methylation with pb-CpG-tools,
+haplotypes, haplotags all three BAMs, calls model-based methylation with pb-CpG-tools,
 and expands to reference and sample CpGs. Trio labels are child hap1=paternal,
 hap2=maternal; father hap1/hap2=A/B; mother hap1/hap2=C/D.
 
@@ -91,12 +49,12 @@ hap2=maternal; father hap1/hap2=A/B; mother hap1/hap2=C/D.
 | `--chromosomes chr1,chr2,...` | Required chromosome list; processed in parallel |
 | `--region chr22:20500000-21500000` | Optional one-based inclusive interval; requires a single matching chromosome |
 | `--min-coverage` | `10` |
-| `--trio-min-mapq` | `1` |
+| `--min-mapq` | `1` |
 | `--crossover-distance-bp` | `10000`; nearby brackets form unresolved clusters |
 
 ### Trio results
 
-Outputs are chromosome-local under `--outdir`; chromosomes are not concatenated.
+Outputs are chromosome-specific under `--outdir`.
 
 | Directory | Contents |
 |---|---|
@@ -303,7 +261,7 @@ following files under `<outdir>/per_chrom_hap_maps/<chrom>/` for each parent.
 `CALL_TRIO_MODEL` strips pre-existing HP/PS tags, retains MM/ML, haplotags
 all three BAMs against the chromosome's pedMEC VCF, indexes them, and runs
 pb-CpG-tools with `--pileup-mode model`, `--min-coverage 10` and `--min-mapq 1`.
-Override the latter two with `--min-coverage` and `--trio-min-mapq`.
+Override the latter two with `--min-coverage` and `--min-mapq`.
 Resources come from the `trio_model_calling` and `trio_model_expansion` labels.
 
 `EXPAND_TRIO_MODEL` consumes the screened paternal/maternal maps, retaining

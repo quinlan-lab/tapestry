@@ -306,7 +306,7 @@ workflow TRIO {
     }
     [inputs.minCoverage, inputs.minMapq].each { setting ->
         if (!(setting.toString() ==~ /[0-9]+/)) {
-            error '--min-coverage and --trio-min-mapq must be non-negative integers'
+            error '--min-coverage and --min-mapq must be non-negative integers'
         }
     }
     def ped = requiredFile(inputs.ped, 'ped', 'trio')

@@ -45,7 +45,7 @@ args=(run "$repo_root" -entry trio -ansi-log false
     --father-bam "$fixture/$dad_id.GRCh38.haplotagged.bam"
     --mother-bam "$fixture/$mom_id.GRCh38.haplotagged.bam"
     --chromosomes chr22 --region chr22:20500000-21500000
-    --crossover-distance-bp 10000 --min-coverage 10 --trio-min-mapq 1
+    --crossover-distance-bp 10000 --min-coverage 10 --min-mapq 1
     --outdir "$out" -with-trace "$out/trace.tsv")
 printf '%q ' "$nextflow_bin" "${args[@]}" > "$out/run.command.txt"
 printf '\n' >> "$out/run.command.txt"

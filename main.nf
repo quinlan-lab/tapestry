@@ -30,7 +30,7 @@ params.motherBam = null
 params.chromosomes = null
 params.region = null
 params.crossoverDistanceBp = 10000
-params.trioMinMapq = 1
+params.minMapq = 1
 
 
 workflow trio {
@@ -45,7 +45,7 @@ workflow trio {
         region: params.region,
         crossoverDistanceBp: params.crossoverDistanceBp,
         minCoverage: params.minCoverage,
-        minMapq: params.trioMinMapq,
+        minMapq: params.minMapq,
         outdir: params.outdir
     ])
 }
