@@ -12,6 +12,7 @@ setup, and workflow inputs.
 ## Pedigree workflow
 
 - [Pedigree output column definitions](pedigree-output-columns.md)
+- [Pedigree validation, inheritance phasing, and methylation](pedigree-phasing-and-methylation.md)
 - [Explore ancestry and transmission QC](pedigree-ancestry-and-transmission-qc.md)
 
 ## Additional documentation

@@ -106,13 +106,11 @@ server's `--port` and use the same port in the tunnel and URL.
 
 ## Pedigree workflow
 
-Use completed miniwdl outputs from the PacBio HiFi human WGS `family` WDL
-**v3.3.0 or v3.3.1**, a six-column PED, and an indexed **GRCh38** FASTA.
-Methylation calling has already run upstream. This workflow consumes the WDL's
-HiPhase and model methylation outputs,
-reconciles them with pedigree inheritance, and publishes founder-phased
-methylation for `chr1`–`chr22`. PED members with both parents present are
-selected by default.
+Supply `outputs.json` from a completed miniwdl run of the PacBio HiFi human WGS
+`family` WDL **v3.3.0 or v3.3.1**, a six-column PED with the same sample IDs,
+and a **GRCh38** FASTA with its `.fai`.
+
+[PacBio HiFi human WGS WDL](https://github.com/PacificBiosciences/HiFi-human-WGS-WDL)
 
 ```bash
 nextflow run . -entry pedigree -profile docker \
@@ -123,43 +121,40 @@ nextflow run . -entry pedigree -profile docker \
   -resume
 ```
 
-### Pedigree options and validation
+The workflow validates inputs, infers inheritance blocks with `gtg`, and
+reconciles HiPhase read-backed phase with pedigree inheritance to assign the
+WDL's model-based methylation calls to founder haplotypes.
 
 | Option | Default / purpose |
 |---|---|
-| `--samples CHILD1,CHILD2` | All PED members with both parents present |
-| `--regions chr1,chr2` | All GRCh38 autosomes |
+| `--samples CHILD1,CHILD2` | All PED members with both parents listed in the PED |
+| `--regions chr1,chr2` | All GRCh38 autosomes (`chr1`–`chr22`). Accepts whole chromosomes. |
 | `--reference-index PATH` | `<reference-fasta>.fai` |
-| `--min-coverage` | `10` |
-| `--mismatch-window-bp` | `50` |
-| `--bigwig false` | Disable BigWigs; enabled by default |
-| `--map-min-qual`, `--map-min-depth`, `--min-run-markers` | `20`, `10`, `10` |
-| `--concordance-min-qual`, `--concordance-min-depth` | `20`, `5` |
-| `--qc-discordance-threshold`, `--qc-min-paired-cpgs` | `0.4`, `100` |
+| `--min-coverage` | `10` reads per CpG call |
+| `--mismatch-window-bp` | `50` bp around phasing mismatches |
+| `--bigwig false` | Disables BigWigs (enabled by default) |
 
-Every pedigree run first calls [`prepare_pedigree_run.py`](src/prepare_pedigree_run.py)
-to validate the PED, sample sets, WDL release, reference, artifact headers/indexes,
-and output collisions, then resolve the input manifest and run settings. Settings are printed and saved
-in `pipeline_info/resolved-run.json`; canonical inputs and the validation report
-are saved alongside it. Users do not prepare an intermediate manifest.
+Outputs are organized under `--outdir`:
 
-### Pedigree results
-
-| Path under `--outdir` | Contents |
+| Path | Contents |
 |---|---|
-| `samples/` | Per-sample all-CpG BEDs, indexes, BigWigs, and QC |
+| `samples/SAMPLE/` | Indexed `SAMPLE.dna-methylation.all-cpgs.bed.gz`, paternal and maternal BigWigs, haplotype maps, phasing mismatches, and QC |
 | `reference/`, `inheritance/` | Reference CpGs and inheritance-phasing outputs |
 | `visualizations/` | Offline haplotype ancestry and transmission QC views |
-| `pipeline_info/` | Validated inputs, settings, and provenance |
+| `pipeline_info/` | Validated inputs, `resolved-run.json` settings, and provenance |
 | `results-manifest.json` | Published relative paths, indexes, and sample statuses |
 
-The pedigree workflow uses model methylation only; count mode is disabled.
-Completion prints the manifest path and sample status counts. Processing is
-chromosome-wise to bound memory. BigWigs collapse repeated intervals only when
-their non-null values agree; conflicts fail.
-
 - [Pedigree output column definitions](docs/pedigree-output-columns.md)
-- [Explore ancestry and transmission QC](docs/pedigree-ancestry-and-transmission-qc.md)
+- [Pedigree validation, inheritance phasing, and methylation](docs/pedigree-phasing-and-methylation.md)
+
+### View ancestry and transmission QC
+
+Open `<outdir>/visualizations/haplotype-ancestry/index.html` in a browser.
+Select a sample and click an inheritance block to trace its founder haplotype
+and compare methylation across the two haplotypes. Open **Transmission QC**
+to compare methylation between parents and children selected for processing.
+
+[Explore ancestry and transmission QC](docs/pedigree-ancestry-and-transmission-qc.md)
 
 ## Further reading
 
