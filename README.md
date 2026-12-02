@@ -52,9 +52,7 @@ hap2=maternal; father hap1/hap2=A/B; mother hap1/hap2=C/D.
 | `--min-mapq` | `1` |
 | `--crossover-distance-bp` | `10000` bp; groups predicted crossover intervals separated by this distance or less. Parental haplotype assignments are left unresolved across each group for the affected parent(s). |
 
-### Trio results
-
-Outputs are chromosome-specific under `--outdir`.
+Outputs are chromosome-specific under `--outdir`:
 
 | Directory | Contents |
 |---|---|
@@ -63,44 +61,6 @@ Outputs are chromosome-specific under `--outdir`.
 | `per_chrom_calling/CHROM/` | Indexed haplotagged BAMs and pb-CpG-tools caller outputs |
 | `per_chrom_methylation/CHROM/` | `trio.dna-methylation.all_cpgs.sorted.bed.gz` and `.tbi`, six haplotype and three combined BigWigs, `trio.model.qc.json` |
 | `igv/CHROM/` | `trio.xml` session and three per-member `SAMPLE.allele-specific-cpgs.bed.gz` tracks with `.tbi` indexes |
-
-### View in IGV
-
-Each trio run publishes one IGV Desktop session per chromosome at
-`<outdir>/igv/CHROM/trio.xml`, linking phased variants, haplotagged reads,
-haplotype maps, model-based methylation BigWigs (0–1 scale), and allele-specific CpG
-tracks.
-
-After the workflow finishes:
-
-1. From the repository root on a host with access to the results, start the server:
-
-   ```bash
-   .venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/trio-results
-   ```
-
-2. On your laptop, tunnel to **the host running the server**:
-
-   ```bash
-   ssh -N -L 127.0.0.1:8000:127.0.0.1:8000 USER@CHPC_HOST
-   ```
-
-   For a compute node, add `-J USER@LOGIN_HOST` and target `USER@COMPUTE_HOST`.
-   Keep the allocation, server, and tunnel running.
-
-3. In IGV Desktop, use **hg38**, choose **File > Load from URL**, and paste the
-   chromosome's session URL printed by the server, for example:
-
-   ```text
-   http://127.0.0.1:8000/igv/chr22/trio.xml
-   ```
-
-Zoom to a short interval to inspect reads and CpGs. Select base-modification
-coloring on a BAM to view methylation instead of phase-set coloring.
-
-Tracks load through the tunnel without downloads. Keep the XML under
-`igv/CHROM/` so its relative track links resolve. To change ports, set the
-server's `--port` and use the same port in the tunnel and URL.
 
 <details>
 <summary><strong>Trio output column definitions</strong></summary>
@@ -256,7 +216,7 @@ The XML uses IGV's hg38 reference
 and opens at the fixture's full 1 Mb target. To inspect the isolated paternal
 crossover, enter `chr22:20950000-20970000` in IGV's locus box. For a different
 server port, pass `--port PORT` and use that port in the URL. See
-[the IGV visualization description](#view-a-full-chpc-trio-run-in-igv) for track
+[View in IGV](#view-in-igv) for track
 details and the remote CHPC setup.
 
 Use the same pinned runtime when comparing phasing results. WhatsHap selects
@@ -267,6 +227,44 @@ runtime. See the [crossover experiments](analysis/crossover_experiments/README.m
 and [trio methylation analysis](analysis/nextflow-trio-model/README.md).
 
 </details>
+
+### View in IGV
+
+Each trio run publishes one IGV Desktop session per chromosome at
+`<outdir>/igv/CHROM/trio.xml`, linking phased variants, haplotagged reads,
+haplotype maps, model-based methylation BigWigs (0–1 scale), and allele-specific CpG
+tracks.
+
+After the workflow finishes:
+
+1. From the repository root on a host with access to the results, start the server:
+
+   ```bash
+   .venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/trio-results
+   ```
+
+2. On your laptop, tunnel to **the host running the server**:
+
+   ```bash
+   ssh -N -L 127.0.0.1:8000:127.0.0.1:8000 USER@CHPC_HOST
+   ```
+
+   For a compute node, add `-J USER@LOGIN_HOST` and target `USER@COMPUTE_HOST`.
+   Keep the allocation, server, and tunnel running.
+
+3. In IGV Desktop, use **hg38**, choose **File > Load from URL**, and paste the
+   chromosome's session URL printed by the server, for example:
+
+   ```text
+   http://127.0.0.1:8000/igv/chr22/trio.xml
+   ```
+
+Zoom to a short interval to inspect reads and CpGs. Select base-modification
+coloring on a BAM to view methylation instead of phase-set coloring.
+
+Tracks load through the tunnel without downloads. Keep the XML under
+`igv/CHROM/` so its relative track links resolve. To change ports, set the
+server's `--port` and use the same port in the tunnel and URL.
 
 ## Pedigree workflow
 
