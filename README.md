@@ -64,11 +64,6 @@ Outputs are chromosome-specific under `--outdir`.
 | `per_chrom_methylation/CHROM/` | `trio.dna-methylation.all_cpgs.sorted.bed.gz` and `.tbi`, six haplotype and three combined BigWigs, `trio.model.qc.json` |
 | `igv/CHROM/` | `trio.xml` session and three per-member `SAMPLE.allele-specific-cpgs.bed.gz` tracks with `.tbi` indexes |
 
-Unresolved sides retain null haplotype measurements and coverage; combined
-measurements remain available. Uncovered reference CpGs are retained. Trio
-Nextflow outputs omit count-methylation columns. Final BED intervals span the
-CG dinucleotide; BigWigs span the cytosine base and use a 0–1 scale.
-
 ### View a full CHPC trio run in IGV
 
 For a full chr22 run, use the trio command above with `-profile slurm,apptainer`,
