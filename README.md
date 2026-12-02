@@ -212,8 +212,6 @@ downloads. No genomic data need to be copied to your laptop.
 BED coordinates are zero-based, half-open. Read each file's header for its
 emitted columns and metadata. The trio table contains model methylation only.
 
-### Output format of trio workflow
-
 The BED header includes run metadata in `##source=` and column names on the
 final `#chrom` line.
 
@@ -440,8 +438,6 @@ their non-null values agree; conflicts fail.
 BED coordinates are zero-based, half-open. Read each file's header for its
 emitted columns and metadata. The pedigree table contains model methylation;
 count measurement fields are retained as nulls.
-
-### Output format of pedigree workflow
 
 The BED header records run metadata in `##` lines and column names on the final
 `#chrom` line. BED coordinates are zero-based, half-open.
