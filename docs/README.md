@@ -6,7 +6,7 @@ setup, and workflow inputs.
 ## Trio workflow
 
 - [Trio output column definitions](trio-output-columns.md)
-- [Trio phasing, crossover rules, and output details](trio-phasing-and-crossovers.md)
+- [Trio phasing, crossover screening, and methylation](trio-phasing-and-crossovers.md)
 - [Run the checked-in chr22 example](trio-chr22-example.md)
 
 ## Pedigree workflow

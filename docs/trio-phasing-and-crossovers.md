@@ -1,4 +1,4 @@
-# Trio phasing, crossover rules, and output details
+# Trio phasing, crossover screening, and methylation
 
 - **Phasing.** WhatsHap pedMEC phases each chromosome from scratch. Before
   phasing, the workflow keeps PASS or `.` sites with called genotypes in all
@@ -25,12 +25,7 @@
   Each consecutive gap is 20 bp, so both parental assignments are unresolved
   across positions 100–170, inclusive.
 
-  [Workflow default](../main.nf) ·
   [chr22 crossover experiment](../analysis/crossover_experiments/README.md)
-- **Reports.** The raw WhatsHap report accompanies the screened TSV and BED.
-  The TSV uses one-based marker positions and leaves `nearest_gap_bp` blank
-  when there is no other event for that child and chromosome. The BED uses
-  zero-based half-open intervals and shows missing gaps as `.`.
 - **Haplotagging and methylation calling.** The workflow removes existing BAM
   `HP` and `PS` tags, then uses WhatsHap to assign new tags from the phased
   variants. It preserves the `MM` and `ML` tags that pb-CpG-tools uses to call

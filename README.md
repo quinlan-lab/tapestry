@@ -63,7 +63,7 @@ Outputs are chromosome-specific under `--outdir`:
 | `igv/CHROM/` | `trio.xml` session and three per-member `SAMPLE.allele-specific-cpgs.bed.gz` tracks with `.tbi` indexes |
 
 - [Trio output column definitions](docs/trio-output-columns.md)
-- [Trio phasing, crossover rules, and output details](docs/trio-phasing-and-crossovers.md)
+- [Trio phasing, crossover screening, and methylation](docs/trio-phasing-and-crossovers.md)
 - [Run the checked-in chr22 example](docs/trio-chr22-example.md)
 
 ### View in IGV
