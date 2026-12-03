@@ -67,7 +67,7 @@ cat > fixture.config <<'CONFIG'
 process {
     withLabel: /trio_.*/ {
         cpus = 2
-        memory = '2 GB'
+        memory = 2.GB
     }
 }
 CONFIG
