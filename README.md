@@ -104,11 +104,16 @@ Tracks load through the tunnel without downloads. Keep the XML under
 `igv/CHROM/` so its relative track links resolve. To change ports, set the
 server's `--port` and use the same port in the tunnel and URL.
 
-**Trio IGV example.** A variant on chr1 creates a CpG on one haplotype in
-each parent. The legacy screenshot shows the allele-specific site alongside
-the trio's haplotagged reads and count-based methylation tracks.
+<details>
+<summary><strong>Trio IGV example</strong></summary>
+
+A variant on chr1 creates a CpG on one haplotype in each parent. The legacy
+screenshot shows the allele-specific site alongside the trio's haplotagged
+reads and count-based methylation tracks.
 
 ![IGV view of a chr1 variant and allele-specific CpG methylation in a trio](images/tapestry.trio.allele-specific-methylation.png)
+
+</details>
 
 ## Pedigree workflow
 
