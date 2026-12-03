@@ -162,12 +162,17 @@ Outputs are organized under `--outdir`:
 
 ### Visualization
 
+<details>
+<summary><strong>IGV example of founder-phased methylation</strong></summary>
+
 This legacy view shows paternal and maternal
 methylation tracks above the haplotagged reads and founder haplotype blocks
 at the bottom. The mismatch track marks sites where read-backed and
 inheritance-backed phasing disagree.
 
 ![IGV view of paternal and maternal methylation, haplotagged reads, phasing mismatches, and founder haplotype blocks on chr1](images/tapestry.pedigree.png)
+
+</details>
 
 Open `<outdir>/visualizations/haplotype-ancestry/index.html` in a browser.
 Select a sample and click an inheritance block to trace its founder haplotype
