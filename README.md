@@ -105,7 +105,7 @@ Tracks load through the tunnel without downloads. Keep the XML under
 server's `--port` and use the same port in the tunnel and URL.
 
 <details>
-<summary><strong>Trio IGV example</strong></summary>
+<summary><strong>IGV example of an allele-specific CpG site</strong></summary>
 
 A variant on chr1 creates a CpG on one haplotype in each parent. The legacy
 screenshot shows the allele-specific site alongside the trio's haplotagged
@@ -156,15 +156,6 @@ Outputs are organized under `--outdir`:
 | `visualizations/` | Offline haplotype ancestry and transmission QC views |
 | `pipeline_info/` | Validated inputs, `resolved-run.json` settings, and provenance |
 | `results-manifest.json` | Published relative paths, indexes, and sample statuses |
-
-The all-CpG BED retains every reference CpG in the selected chromosomes,
-even where methylation measurements are missing. It also includes sample-only
-CpGs observed in the combined model calls, with unphased and founder-phased
-measurements wherever available. A variant can create or disrupt a CpG on
-one haplotype, so only the haplotype that carries the CpG can have a
-methylation measurement at that site. The table flags CpGs that overlap
-heterozygous SNVs as allele-specific, and the per-sample QC counts records
-with combined or founder-phased measurements.
 
 - [Pedigree output column definitions](docs/pedigree-output-columns.md)
 - [Pedigree validation, inheritance phasing, and methylation](docs/pedigree-phasing-and-methylation.md)
