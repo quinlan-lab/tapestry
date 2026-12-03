@@ -104,6 +104,12 @@ Tracks load through the tunnel without downloads. Keep the XML under
 `igv/CHROM/` so its relative track links resolve. To change ports, set the
 server's `--port` and use the same port in the tunnel and URL.
 
+**Trio IGV example.** A variant on chr1 creates a CpG on one haplotype in
+each parent. The legacy screenshot shows the allele-specific site alongside
+the trio's haplotagged reads and count-based methylation tracks.
+
+![IGV view of a chr1 variant and allele-specific CpG methylation in a trio](images/tapestry.trio.allele-specific-methylation.png)
+
 ## Pedigree workflow
 
 Supply `outputs.json` from a completed miniwdl run of the PacBio HiFi human WGS
@@ -146,6 +152,15 @@ Outputs are organized under `--outdir`:
 | `pipeline_info/` | Validated inputs, `resolved-run.json` settings, and provenance |
 | `results-manifest.json` | Published relative paths, indexes, and sample statuses |
 
+The all-CpG BED retains every reference CpG in the selected chromosomes,
+even where methylation measurements are missing. It also includes sample-only
+CpGs observed in the combined model calls, with unphased and founder-phased
+measurements wherever available. A variant can create or disrupt a CpG on
+one haplotype, so only the haplotype that carries the CpG can have a
+methylation measurement at that site. The table flags CpGs that overlap
+heterozygous SNVs as allele-specific, and the per-sample QC counts records
+with combined or founder-phased measurements.
+
 - [Pedigree output column definitions](docs/pedigree-output-columns.md)
 - [Pedigree validation, inheritance phasing, and methylation](docs/pedigree-phasing-and-methylation.md)
 
@@ -157,6 +172,13 @@ and compare methylation across the two haplotypes. Open **Transmission QC**
 to compare methylation between parents and children selected for processing.
 
 [Explore ancestry and transmission QC](docs/pedigree-ancestry-and-transmission-qc.md)
+
+**Pedigree IGV example.** This legacy view shows paternal and maternal
+methylation tracks above the haplotagged reads and founder haplotype blocks
+at the bottom. The mismatch track marks sites where read-backed and
+inheritance-backed phasing disagree.
+
+![IGV view of paternal and maternal methylation, haplotagged reads, phasing mismatches, and founder haplotype blocks on chr1](images/tapestry.pedigree.png)
 
 ## Further reading
 
