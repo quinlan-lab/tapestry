@@ -160,7 +160,14 @@ Outputs are organized under `--outdir`:
 - [Pedigree output column definitions](docs/pedigree-output-columns.md)
 - [Pedigree validation, inheritance phasing, and methylation](docs/pedigree-phasing-and-methylation.md)
 
-### View ancestry and transmission QC
+### Visualization
+
+This legacy view shows paternal and maternal
+methylation tracks above the haplotagged reads and founder haplotype blocks
+at the bottom. The mismatch track marks sites where read-backed and
+inheritance-backed phasing disagree.
+
+![IGV view of paternal and maternal methylation, haplotagged reads, phasing mismatches, and founder haplotype blocks on chr1](images/tapestry.pedigree.png)
 
 Open `<outdir>/visualizations/haplotype-ancestry/index.html` in a browser.
 Select a sample and click an inheritance block to trace its founder haplotype
@@ -168,13 +175,6 @@ and compare methylation across the two haplotypes. Open **Transmission QC**
 to compare methylation between parents and children selected for processing.
 
 [Explore ancestry and transmission QC](docs/pedigree-ancestry-and-transmission-qc.md)
-
-**Pedigree IGV example.** This legacy view shows paternal and maternal
-methylation tracks above the haplotagged reads and founder haplotype blocks
-at the bottom. The mismatch track marks sites where read-backed and
-inheritance-backed phasing disagree.
-
-![IGV view of paternal and maternal methylation, haplotagged reads, phasing mismatches, and founder haplotype blocks on chr1](images/tapestry.pedigree.png)
 
 ## Further reading
 
