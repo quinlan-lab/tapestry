@@ -278,7 +278,7 @@ def phasingTargets(chromosomeList, region) {
         error '--chromosomes must be a comma-separated list of unique chromosome names'
     }
     if (region) {
-        def interval = region.toString() =~ /^(${chromosomeName}):([1-9][0-9]*)-([1-9][0-9]*)$/
+        def interval = region.toString() =~ "^(${chromosomeName}):([1-9][0-9]*)-([1-9][0-9]*)\$"
         if (!interval.matches() ||
                 interval[0][2].toBigInteger() > interval[0][3].toBigInteger()) {
             error '--region must be CHROM:START-END with one-based inclusive coordinates'
