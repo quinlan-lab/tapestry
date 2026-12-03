@@ -272,7 +272,7 @@ def phasingTargets(chromosomeList, region) {
         error 'Trio phasing requires --chromosomes <chr1,chr2,...> or --region CHROM:START-END'
     }
     def chromosomeName = /[A-Za-z0-9_][A-Za-z0-9_.-]*/
-    def chromosomes = chromosomeList == null ? [] : chromosomeList.toString().split(',', -1).collect { it.trim() }
+    def chromosomes = chromosomeList == null ? [] : chromosomeList.toString().split(',', -1).collect { chrom -> chrom.trim() }
     if (!chromosomes.every { chrom -> chrom ==~ chromosomeName } ||
             chromosomes.size() != chromosomes.toSet().size()) {
         error '--chromosomes must be a comma-separated list of unique chromosome names'
