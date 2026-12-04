@@ -20,9 +20,10 @@ SIF file.
 
 Supply a six-column PED defining one trio, an indexed joint VCF, three indexed
 BAMs with read-group `SM` tags matching the PED IDs, and an indexed reference.
-BAMs must contain `MM`/`ML` methylation tags, which pb-CpG-tools uses to calculate
-haplotype-specific CpG methylation scores. Preserve these tags during alignment
-and BAM processing. Keep `.bai`/`.csi` BAM indexes,
+BAMs must contain `MM`/`ML` methylation tags. The trio workflow uses
+pb-CpG-tools as its methylation caller to turn these tags into
+haplotype-specific CpG methylation scores. Preserve these tags during
+alignment and BAM processing. Keep `.bai`/`.csi` BAM indexes,
 `.tbi`/`.csi` VCF indexes, and the reference `.fai` beside their files; a BGZF
 FASTA also needs its `.gzi`.
 
@@ -76,6 +77,18 @@ green for a match and red for a mismatch against the parent's assigned
 haplotype. Each track includes only the SNVs used in its bit-vector comparisons.
 The same BEDs supply the mismatch locations for CpG proximity annotations.
 
+The BigWigs show model-based methylation levels at individual CpG sites.
+In `denovo` mode, pb-CpG-tools selects a site when the combined pileup or
+either haplotype has a `CG` consensus. It then scores each haplotype that
+meets the minimum read coverage, even if those reads carry no 5mC calls at
+that position.
+[Site selection and scoring in pb-CpG-tools](https://github.com/PacificBiosciences/pb-CpG-tools/blob/v3.0.0/src/meth_read_processor.rs#L727-L805)
+The pileup model uses read-level modification probabilities at the selected
+site and nearby sites. It can return a small positive methylation level even
+when the reads supply no 5mC calls at the selected position; if a variant
+removes the CpG on that haplotype, CpG methylation there is inapplicable.
+[How pb-CpG-tools computes model scores](https://github.com/PacificBiosciences/pb-CpG-tools/blob/v3.0.0/src/meth_read_processor.rs#L541-L609)
+
 After the workflow finishes:
 
 1. From the repository root on a host with access to the results, start the server:
@@ -112,7 +125,7 @@ server's `--port` and use the same port in the tunnel and URL.
 
 A variant on chr1 creates a CpG on one haplotype in each parent. The legacy
 screenshot shows the allele-specific site alongside the trio's haplotagged
-reads and count-based methylation tracks.
+reads and count-based (not model-based) methylation tracks.
 
 ![IGV view of a chr1 variant and allele-specific CpG methylation in a trio](images/tapestry.trio.allele-specific-methylation.png)
 
