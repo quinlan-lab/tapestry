@@ -43,6 +43,9 @@ def build_session(root: Path, chrom: str, ids: list[str],
     session_dir = root / 'igv' / chrom
 
     overview = ET.SubElement(session, 'Panel', name='DataPanel', height='250')
+    # IGV restores the built-in reference track by its reserved ID.
+    ET.SubElement(overview, 'Track', id='Reference sequence', name='Reference sequence',
+                  clazz='org.broad.igv.track.SequenceTrack', visible='true')
     add_track(resources, overview, session_dir, session_dir / 'trio.display.vcf.gz',
               'Trio phased variants', 'vcf')
     add_track(resources, overview, session_dir, root / 'per_chrom_phased' / f'{chrom}.crossovers.bed',

@@ -113,7 +113,8 @@ After the workflow finishes:
    http://127.0.0.1:8000/igv/chr22/trio.xml
    ```
 
-Zoom to a short interval to inspect reads and CpGs. Select base-modification
+Zoom to a short interval to see the hg38 reference bases above the phased
+variants and compare them with the reads and CpGs. Select base-modification
 coloring on a BAM to view methylation instead of phase-set coloring.
 
 Tracks load through the tunnel without downloads. Keep the XML under

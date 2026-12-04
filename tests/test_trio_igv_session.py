@@ -28,15 +28,20 @@ class TrioIgvTests(unittest.TestCase):
         resources = session.findall('./Resources/Resource')
         self.assertEqual(len(resources), 21)
         tracks = session.findall('./Panel/Track')
+        overview = session.findall('./Panel[@name="DataPanel"]/Track')
+        sequence = overview[0]
+        sequence_class = 'org.broad.igv.track.SequenceTrack'
+        self.assertEqual(sequence.attrib, {'id': 'Reference sequence', 'name': 'Reference sequence',
+                                           'clazz': sequence_class, 'visible': 'true'})
         coverage_class = 'org.broad.igv.sam.CoverageTrack'
-        self.assertEqual({t.get('id') for t in tracks if t.get('clazz') != coverage_class},
+        self.assertEqual({t.get('id') for t in tracks if t.get('clazz') not in (coverage_class, sequence_class)},
                          {r.get('path') for r in resources})
         coverages = [t for t in tracks if t.get('clazz') == coverage_class]
-        self.assertEqual(session.findall('./Panel[@name="DataPanel"]/Track')[2:], coverages)
+        self.assertEqual(overview[3:], coverages)
         self.assertEqual([t.get('name') for t in coverages], ['Kid coverage', 'Dad coverage', 'Mom coverage'])
         paths = {r.get('path') for r in resources}
-        self.assertEqual(tracks[0].get('name'), 'Trio phased variants')
-        self.assertEqual(tracks[0].get('id'), 'trio.display.vcf.gz')
+        self.assertEqual(overview[1].get('name'), 'Trio phased variants')
+        self.assertEqual(overview[1].get('id'), 'trio.display.vcf.gz')
         self.assertIn('../../per_chrom_calling/chr22/haplotagged/kid.haplotagged.bam', paths)
         for role, uid, coverage in zip(('kid', 'dad', 'mom'), self.ids, coverages, strict=True):
             panel_tracks = session.findall(f'./Panel[@name="Panel_{role}"]/Track')
