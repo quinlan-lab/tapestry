@@ -35,7 +35,14 @@ class TrioModelTests(unittest.TestCase):
                         'num_het_SNVs_in_parent': pl.Int64,
                         'child_phase_set': pl.String, 'parent_phase_set': pl.String,
                     }, orient='row').write_csv(root / f'{side}.hap-map.tsv', separator='\t')
-                    (root / f'K.bit-vector-sites-mismatches.{side}.bed').touch()
+                    track = root / f'K.bit-vector-sites-match-status.{side}.bed'
+                    label = 'Mismatch' if side == 'paternal' else 'Match'
+                    color = '200,35,45' if side == 'paternal' else '0,128,55'
+                    track.write_text('#track itemRgb=On\n' + (
+                        f'chr22\t0\t1\t{label}:C>T\t0\t.\t0\t1\t{color}\n' if resolved else ''
+                    ))
+                    pysam.tabix_compress(str(track), str(track) + '.gz')
+                    pysam.tabix_index(str(track) + '.gz', preset='bed')
                 vcf = root / 'original.vcf'
                 # This low-quality variant would have been excluded from WhatsHap.
                 vcf.write_text('##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tK\tF\tM\n'
@@ -49,6 +56,8 @@ class TrioModelTests(unittest.TestCase):
                 self.assertEqual(frame.height, 5)  # includes uncovered reference CpG
                 self.assertFalse(any(c.endswith('_count') for c in frame.columns))
                 first = frame.row(0, named=True)
+                self.assertEqual(first['cpg_is_within_50bp_of_mismatch_site_pat'], resolved)
+                self.assertFalse(first['cpg_is_within_50bp_of_mismatch_site_mat'])
                 self.assertTrue(first['cpg_is_allele_specific_kid'])
                 self.assertFalse(first['cpg_is_allele_specific_dad'])
                 for label, expected in [('kid_pat', .2), ('kid_mat', .8), ('dad_A', .2),

@@ -10,7 +10,7 @@ methylation_level_count | null; count methylation is not computed
 methylation_level_model | methylation level: neural network maps sequencing kinetics at multiple CpG sites to methylation probability at a central CpG site, c.f., "Methods" section of https://www.pacb.com/wp-content/uploads/poster_saunders.pdf
 start_hap_map_block | start of hap-map block (a genomic interval in which parental phasing of reads can be performed)
 end_hap_map_block | end of hap-map block
-haplotype_concordance_in_hap_map_block | the degree of similarity (on a scale of 0 to 1, with 1 representing perfect similarity) of the bit vectors: sequences of alleles observed at heterozygous sites on haplotypes inferred by read-backed vs inheritance-backed phasing
+haplotype_concordance_in_hap_map_block | fraction of compared heterozygous SNVs in the hap-map block where the read-backed and inheritance-backed alleles agree after haplotype assignment
 num_het_SNVs_in_hap_map_block | number of heterozygous sites in the given hap-map block
 total_read_count_pat | number of reads from the (deduced) paternal haplotype
 total_read_count_mat | number of reads from the (deduced) maternal haplotype

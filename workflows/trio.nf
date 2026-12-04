@@ -105,7 +105,7 @@ process MATCH_TRIO_BIT_VECTORS {
     output:
     tuple val(chrom),
         path('*.hap-map-blocks.{paternal,maternal}.bed*', arity: '6'),
-        path('*.bit-vector-sites-mismatches.{paternal,maternal}.*', arity: '8'),
+        path('*.bit-vector-sites-match-status.{paternal,maternal}.bed.gz*', arity: '4'),
         path('*.hap-map.tsv', arity: '2'),
         emit: parental_maps
 
@@ -193,7 +193,7 @@ process EXPAND_TRIO_MODEL {
         saveAs: { name -> name.tokenize('/').last() }
 
     input:
-    tuple val(chrom), val(target), path(models), path(maps), path(mismatches), path(map_tables)
+    tuple val(chrom), val(target), path(models), path(maps), path(match_status_tracks), path(map_tables)
     path ped, stageAs: 'trio.ped'
     path joint_files, stageAs: 'joint/*'
     path reference_files, stageAs: 'reference/*'
@@ -380,7 +380,7 @@ workflow TRIO {
     )
 
     hap_map_tables = MATCH_TRIO_BIT_VECTORS.out.parental_maps
-        .map { chrom, _beds, _mismatches, tables -> tuple(chrom, tables) }
+        .map { chrom, _beds, _match_status, tables -> tuple(chrom, tables) }
     INFER_TRIO_CROSSOVERS(
         hap_map_tables,
         file("${projectDir}/src/infer_trio_crossovers.py", checkIfExists: true),

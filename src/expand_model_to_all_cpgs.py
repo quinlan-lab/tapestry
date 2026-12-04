@@ -14,6 +14,8 @@ import numpy as np
 import polars as pl
 import pysam
 
+from read_data import read_match_status_mismatches
+
 
 class ExpansionError(RuntimeError):
     pass
@@ -198,8 +200,7 @@ def expand_model_to_all_cpgs(
     combined_model_bed: Path,
     founder_bed: Path,
     founder_header: Path,
-    mismatch_bed: Path,
-    mismatch_header: Path,
+    match_status_bed: Path,
     joint_vcf: Path,
     sample_id: str,
     regions: list[str],
@@ -208,7 +209,7 @@ def expand_model_to_all_cpgs(
     reference = _read_reference_cpgs(reference_cpgs)
     model = _read_model_bed(combined_model_bed)
     founder = _read_legacy_table(founder_bed, founder_header)
-    mismatches = _read_legacy_table(mismatch_bed, mismatch_header)
+    mismatches = read_match_status_mismatches(match_status_bed)
 
     result = reference.join(model, on=["chrom", "start", "end"], how="full", coalesce=True)
     founder_keep = ["chrom", "start", "end", *FOUNDER_COLUMNS.keys()]
@@ -274,8 +275,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--combined-model-bed", required=True, type=Path)
     parser.add_argument("--founder-bed", required=True, type=Path)
     parser.add_argument("--founder-header", required=True, type=Path)
-    parser.add_argument("--mismatch-bed", required=True, type=Path)
-    parser.add_argument("--mismatch-header", required=True, type=Path)
+    parser.add_argument("--match-status-bed", required=True, type=Path)
     parser.add_argument("--phasing-qc", required=True, type=Path)
     parser.add_argument("--joint-vcf", required=True, type=Path)
     parser.add_argument("--sample-id", required=True)
@@ -303,8 +303,7 @@ def main(argv: list[str] | None = None) -> int:
             args.combined_model_bed,
             args.founder_bed,
             args.founder_header,
-            args.mismatch_bed,
-            args.mismatch_header,
+            args.match_status_bed,
             args.joint_vcf,
             args.sample_id,
             args.regions.split(","),

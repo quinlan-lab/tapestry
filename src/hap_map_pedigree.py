@@ -10,8 +10,10 @@ def extract_bit_vectors(record):
     return bit_vector_hap1, bit_vector_pat
 
 
-def get_hap_map(df_all_phasing):
-    df_sites = df_all_phasing.select(["chrom", "start", "end", "REF", "ALT"])
+def get_hap_map(df_all_phasing: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Return the haplotype map and compared SNVs with boolean mismatch flags."""
+    site_status = np.empty(len(df_all_phasing), dtype=bool)
+    df_sites = df_all_phasing.select("chrom", "start", "end", "REF", "ALT")
 
     if df_all_phasing.is_empty():
         df_hap_map = pl.DataFrame(
@@ -25,23 +27,14 @@ def get_hap_map(df_all_phasing):
                 "num_het_SNVs": pl.Int64,
             }
         )
-        df_sites_mismatch = pl.DataFrame(
-            schema={
-                "chrom": pl.String,
-                "start": pl.Int64,
-                "end": pl.Int64,
-                "REF": pl.String,
-                "ALT": pl.String,
-            }
-        )
-        return df_hap_map, df_sites, df_sites_mismatch
+        return df_hap_map, df_sites.with_columns(pl.Series("mismatch", site_status))
 
     # Group het SNVs by (chrom, phase_block, iht_block), 
     # which implicitly finds the intersection of these two types of blocks, 
     # and compute the read-backed and inheritance-backed bit vectors in those intersections.
     # Assumes SNVs are phased in kid and parent. 
     df_grouped = (
-        df_all_phasing
+        df_all_phasing.with_row_index()
         .group_by([
             "chrom", 
             "start_phase_block", "end_phase_block", 
@@ -49,18 +42,14 @@ def get_hap_map(df_all_phasing):
             "founder_label_pat_iht_block", "founder_label_mat_iht_block"
         ])
         .agg([
-            pl.col("start").alias("start_seq"),
-            pl.col("end").alias("end_seq"),
+            pl.col("index").alias("site_indices"),
             pl.col("allele_hap1").alias("allele_seq_hap1"),
             pl.col("allele_pat").alias("allele_seq_pat"),
-            pl.col("REF").alias("REF_seq"),
-            pl.col("ALT").alias("ALT_seq"),
         ])
         .sort("start_phase_block")  # Sort by phase_block_id for reproducibility 
     )
 
     records_hap_map = []
-    data_mismatch = []
     for record_hap_map in df_grouped.iter_rows(named=True):
         (
             bit_vector_hap1, 
@@ -68,11 +57,6 @@ def get_hap_map(df_all_phasing):
         ) = extract_bit_vectors(record_hap_map)
 
         record_hap_map["num_het_SNVs"] = len(bit_vector_hap1)
-
-        starts = np.array(record_hap_map["start_seq"])
-        ends = np.array(record_hap_map["end_seq"])
-        REFs = np.array(record_hap_map["REF_seq"])
-        ALTs = np.array(record_hap_map["ALT_seq"])
 
         hap1_pat_mismatch = bit_vector_hap1 != bit_vector_pat 
         edit_distance_hap1_pat = np.sum(hap1_pat_mismatch)
@@ -83,29 +67,16 @@ def get_hap_map(df_all_phasing):
             record_hap_map["maternal_haplotype"] = record_hap_map["founder_label_mat_iht_block"] + "_hap2"
             record_hap_map["haplotype_concordance"] = similarity_hap1_pat
 
-            starts_mismatch = starts[hap1_pat_mismatch]
-            ends_mismatch = ends[hap1_pat_mismatch]
-            REFs_mismatch = REFs[hap1_pat_mismatch]
-            ALTs_mismatch = ALTs[hap1_pat_mismatch]
+            mismatch_mask = hap1_pat_mismatch
         else: 
             record_hap_map["maternal_haplotype"] = record_hap_map["founder_label_mat_iht_block"] + "_hap1"
             record_hap_map["paternal_haplotype"] = record_hap_map["founder_label_pat_iht_block"] + "_hap2"
             record_hap_map["haplotype_concordance"] = 1.0 - similarity_hap1_pat
 
-            starts_mismatch = starts[~hap1_pat_mismatch] 
-            ends_mismatch = ends[~hap1_pat_mismatch]
-            REFs_mismatch = REFs[~hap1_pat_mismatch]
-            ALTs_mismatch = ALTs[~hap1_pat_mismatch]
+            mismatch_mask = ~hap1_pat_mismatch
 
+        site_status[record_hap_map["site_indices"]] = mismatch_mask
         records_hap_map.append(record_hap_map)
-
-        data_mismatch.append({
-            "chrom": record_hap_map["chrom"],
-            "start": starts_mismatch,
-            "end": ends_mismatch,
-            "REF": REFs_mismatch,
-            "ALT": ALTs_mismatch
-        })
 
     df_hap_map = (
         pl
@@ -128,7 +99,4 @@ def get_hap_map(df_all_phasing):
         .sort(["chrom", "start", "end"])
     )
 
-    schema = {"chrom": pl.String, "start": pl.Int64, "end": pl.Int64, "REF": pl.String, "ALT": pl.String}
-    df_sites_mismatch = pl.concat([pl.DataFrame(dm, schema=schema) for dm in data_mismatch])
-
-    return df_hap_map, df_sites, df_sites_mismatch
+    return df_hap_map, df_sites.with_columns(pl.Series("mismatch", site_status))

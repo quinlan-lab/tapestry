@@ -36,6 +36,8 @@ class FounderPhasingCliTests(unittest.TestCase):
                 '##FORMAT=<ID=PS,Number=1,Type=Integer,Description="Phase set">\n'
                 "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tCHILD\n"
                 "chr1\t2\t.\tC\tT\t50\tPASS\t.\tGT:PS\t0|1:2\n"
+                "chr1\t6\t.\tA\tG\t50\tPASS\t.\tGT:PS\t0|1:2\n"
+                "chr1\t8\t.\tG\tA\t50\tPASS\t.\tGT:PS\t1|0:2\n"
                 "chr2\t4\t.\tG\tA\t50\tPASS\t.\tGT:PS\t1|0:2\n",
                 "vcf",
             )
@@ -47,13 +49,15 @@ class FounderPhasingCliTests(unittest.TestCase):
                 '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
                 "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tFATHER\tMOTHER\tCHILD\n"
                 "chr1\t2\t.\tC\tT\t50\tPASS\t.\tGT\t0/0\t1/1\t0|1\n"
+                "chr1\t6\t.\tA\tG\t50\tPASS\t.\tGT\t0/0\t1/1\t0|1\n"
+                "chr1\t8\t.\tG\tA\t50\tPASS\t.\tGT\t0/0\t1/1\t0|1\n"
                 "chr2\t4\t.\tG\tA\t50\tPASS\t.\tGT\t0/0\t1/1\t0|1\n",
                 "vcf",
             )
             blocks = root / "blocks.tsv"
             blocks.write_text(
                 "source_block_index\tsample_name\tphase_block_id\tchrom\tstart\tend\tnum_variants\n"
-                "0\tCHILD\t2\tchr1\t1\t20\t1\n"
+                "0\tCHILD\t2\tchr1\t1\t20\t3\n"
                 "1\tCHILD\t2\tchr2\t1\t20\t1\n",
                 encoding="utf-8",
             )
@@ -122,8 +126,17 @@ class FounderPhasingCliTests(unittest.TestCase):
             self.assertEqual(qc["status"], "complete")
             self.assertEqual(qc["enabled_modes"], ["model"])
             self.assertEqual(qc["hap_map_blocks"], 2)
-            self.assertEqual(qc["informative_sites"], 2)
-            self.assertTrue((output / "CHILD.bit-vector-sites-mismatches.vcf.gz.tbi").is_file())
+            self.assertEqual(qc["informative_sites"], 4)
+            self.assertEqual(qc["mismatch_sites"], 1)
+            self.assertFalse(list(output.glob("*.bit-vector-sites-mismatches.*")))
+            with pysam.TabixFile(str(output / "CHILD.bit-vector-sites-match-status.bed.gz")) as track:
+                self.assertEqual(list(track.contigs), ["chr1", "chr2"])
+                self.assertEqual(list(track.fetch("chr1")), [
+                    "chr1\t1\t2\tMatch:C>T\t0\t.\t1\t2\t0,128,55",
+                    "chr1\t5\t6\tMatch:A>G\t0\t.\t5\t6\t0,128,55",
+                    "chr1\t7\t8\tMismatch:G>A\t0\t.\t7\t8\t200,35,45",
+                ])
+                self.assertEqual(list(track.fetch("chr2")), ["chr2\t3\t4\tMatch:G>A\t0\t.\t3\t4\t0,128,55"])
             self.assertTrue((output / "CHILD.dna-methylation.bed").is_file())
             hap_map_rows = [
                 line.split("\t")
@@ -142,7 +155,9 @@ class FounderPhasingCliTests(unittest.TestCase):
                 self.assertAlmostEqual(bigwig.values("chr2", 3, 4)[0], 0.1)
 
             no_bigwig_output = root / "output-no-bigwig"
-            no_bigwig_command = command[:-1] + [str(no_bigwig_output), "--no-bigwig"]
+            no_bigwig_command = command[:-1] + [
+                str(no_bigwig_output), "--no-bigwig", "--legacy-mismatch-outputs",
+            ]
             completed = subprocess.run(
                 no_bigwig_command,
                 check=False,
@@ -153,6 +168,12 @@ class FounderPhasingCliTests(unittest.TestCase):
             self.assertEqual(completed.returncode, 0, completed.stderr)
             self.assertFalse(list(no_bigwig_output.glob("*.bw")))
             self.assertTrue((no_bigwig_output / "CHILD.phasing-qc.json").is_file())
+            self.assertFalse(list(no_bigwig_output.glob("*.bit-vector-sites-match-status.*")))
+            self.assertTrue((no_bigwig_output / "CHILD.bit-vector-sites-mismatches.vcf.gz.tbi").is_file())
+            self.assertEqual(
+                (no_bigwig_output / "CHILD.bit-vector-sites-mismatches.bed").read_text(),
+                "chr1\t7\t8\tG\tA\n",
+            )
 
 
 if __name__ == "__main__":

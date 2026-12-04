@@ -47,6 +47,14 @@ class TrioIgvTests(unittest.TestCase):
             self.assertEqual(cpg_track.get('showFeatureNames'), 'false')
         self.assertTrue(any(t.get('name') == 'F (dad) model methylation A' for t in tracks))
         self.assertTrue(any(t.get('name') == 'M (mom) model methylation D' for t in tracks))
+        for side in ('paternal', 'maternal'):
+            path = f'../../per_chrom_hap_maps/chr22/K.bit-vector-sites-match-status.{side}.bed.gz'
+            resource = next(r for r in resources if r.get('path') == path)
+            self.assertEqual(resource.get('type'), 'bed')
+            self.assertEqual(resource.get('name'), f'K (kid) {side} SNV matches and mismatches')
+            track = session.find(f'./Panel[@name="Panel_kid"]/Track[@id="{path}"]')
+            assert track is not None
+            self.assertEqual(track.get('showFeatureNames'), 'false')
         ranges = session.findall('./Panel/Track/DataRange')
         self.assertEqual(len(ranges), 9)
         for data_range in ranges:

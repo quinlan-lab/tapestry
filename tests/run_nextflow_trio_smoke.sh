@@ -166,7 +166,6 @@ assignments="$(runtime tabix "$paternal" chr22:20959352-20961970)"
 
 for parent in paternal maternal; do
     map="$hap_maps/NA12879.hap-map-blocks.$parent.bed"
-    mismatch="$hap_maps/NA12879.bit-vector-sites-mismatches.$parent"
     test -s "$map.header"
     test -s "$map.gz.tbi"
     if [[ -z "$container_image" ]]; then
@@ -178,12 +177,16 @@ for parent in paternal maternal; do
         [[ -z "$assignments" ]]
     fi
     # This fixture has no mismatches in the resolved blocks.
-    test -f "$mismatch.bed"
-    test ! -s "$mismatch.bed"
-    test -s "$mismatch.bed.header"
-    test -s "$mismatch.vcf.gz.tbi"
-    mismatches="$(runtime bcftools view -H "$mismatch.vcf.gz")"
-    [[ -z "$mismatches" ]]
+    if compgen -G "$hap_maps/NA12879.bit-vector-sites-mismatches.$parent.*" > /dev/null; then
+        echo "Unexpected mismatch-only files for $parent" >&2
+        exit 1
+    fi
+    match_status="$hap_maps/NA12879.bit-vector-sites-match-status.$parent.bed.gz"
+    test -s "$match_status.tbi"
+    runtime tabix "$match_status" chr22 | awk -F '\t' '
+        $4 !~ /^Match:/ || $9 != "0,128,55" { bad = 1 }
+        END { exit (NR == 0 || bad) }
+    '
 done
 
 checker_args=()

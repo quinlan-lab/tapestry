@@ -445,10 +445,8 @@ process PHASE_MODEL_TO_FOUNDERS {
           path("${sample_id}.dna-methylation.bed.header"),
           path("${sample_id}.hap-map-blocks.bed"),
           path("${sample_id}.hap-map-blocks.bed.header"),
-          path("${sample_id}.bit-vector-sites-mismatches.bed"),
-          path("${sample_id}.bit-vector-sites-mismatches.bed.header"),
-          path("${sample_id}.bit-vector-sites-mismatches.vcf.gz"),
-          path("${sample_id}.bit-vector-sites-mismatches.vcf.gz.tbi"),
+          path("${sample_id}.bit-vector-sites-match-status.bed.gz"),
+          path("${sample_id}.bit-vector-sites-match-status.bed.gz.tbi"),
           path("${sample_id}.phasing-qc.json"),
           emit: founder_results
     path "${sample_id}.dna-methylation.pat.model.${reference_name}.bw", optional: true, emit: paternal_bigwig
@@ -492,8 +490,7 @@ process EXPAND_MODEL_TO_ALL_CPGS {
     tuple val(sample_id),
           path(founder_bed), path(founder_header),
           path(hap_map_bed), path(hap_map_header),
-          path(mismatch_bed), path(mismatch_header),
-          path(mismatch_vcf), path(mismatch_index),
+          path(match_status_bed), path(match_status_index),
           path(phasing_qc),
           path(combined_model_bed), path(combined_model_index),
           val(regions), val(min_coverage), val(mismatch_window_bp),
@@ -503,6 +500,7 @@ process EXPAND_MODEL_TO_ALL_CPGS {
     path validation_success
     val publish_root
     path expander
+    path read_data
 
     output:
     tuple val(sample_id),
@@ -515,13 +513,13 @@ process EXPAND_MODEL_TO_ALL_CPGS {
     """
     set -euo pipefail
     test -s validation.success
+    export PYTHONPATH=.
     python3 "${expander}" \\
       --reference-cpgs "${reference_cpgs}" \\
       --combined-model-bed "${combined_model_bed}" \\
       --founder-bed "${founder_bed}" \\
       --founder-header "${founder_header}" \\
-      --mismatch-bed "${mismatch_bed}" \\
-      --mismatch-header "${mismatch_header}" \\
+      --match-status-bed "${match_status_bed}" \\
       --phasing-qc "${phasing_qc}" \\
       --joint-vcf "${joint_vcf}" \\
       --sample-id "${sample_id}" \\
@@ -783,7 +781,8 @@ workflow PEDIGREE {
         all_cpg_inputs,
         validation_gate,
         channel.value(settings.publishRoot),
-        channel.value(file("${projectDir}/src/expand_model_to_all_cpgs.py", checkIfExists: true))
+        channel.value(file("${projectDir}/src/expand_model_to_all_cpgs.py", checkIfExists: true)),
+        channel.value(file("${projectDir}/src/util/read_data.py", checkIfExists: true))
     )
 
     methylation_summary_inputs = EXPAND_MODEL_TO_ALL_CPGS.out.all_cpg_results

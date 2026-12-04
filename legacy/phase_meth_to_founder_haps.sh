@@ -34,6 +34,7 @@ for prefix in $prefixes; do
     bed_meth_model_hap2="${meth_model_read_phased_dir}/${uid}.GRCh38.haplotagged.hap2.bed.gz" # bed file of model-based methylation from aligned_bam_to_cpg_scores for hap2
 
     nohup python src/phase_meth_to_founder_haps.py \
+        --legacy-mismatch-outputs \
         --uid ${uid} \
         --vcf_read_phased ${vcf_read_phased} \
         --tsv_read_phase_blocks ${tsv_read_phase_blocks} \

@@ -107,6 +107,7 @@ log_info "Phasing methylation to parent haplotypes for trio: ${kid_id}, ${dad_id
 mkdir -p "${output_dir}"
 
 PYTHONPATH=src:src/util .venv/bin/python src/phase_meth_to_parent_haps.py \
+    --legacy-mismatch-outputs \
     --kid_id "$kid_id" \
     --dad_id "$dad_id" \
     --mom_id "$mom_id" \

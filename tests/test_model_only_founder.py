@@ -246,10 +246,10 @@ class ModelOnlyFounderTests(unittest.TestCase):
                 "ALT": pl.String,
             }
         )
-        hap_map, sites, mismatches = get_hap_map(phasing)
+        hap_map, sites = get_hap_map(phasing)
         self.assertTrue(hap_map.is_empty())
         self.assertTrue(sites.is_empty())
-        self.assertTrue(mismatches.is_empty())
+        self.assertEqual(sites.schema, {**phasing.schema, "mismatch": pl.Boolean})
         self.assertEqual(
             hap_map.columns,
             [

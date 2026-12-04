@@ -1,7 +1,10 @@
 import os
+from contextlib import contextmanager
 from pathlib import Path
+from typing import TextIO
 import polars as pl
 import pysam
+from util.version_sort import version_sort
 
 
 # https://samtools.github.io/hts-specs/BEDv1.pdf
@@ -90,6 +93,37 @@ def write_bit_vector_mismatches_vcf(output_dir, df_sites_mismatch, logger, uid=N
     Path(vcf).unlink()
 
     logger.info(f"Wrote bit-vector-sites-mismatches (for IGV) to: '{vcf}.gz'")
+
+
+@contextmanager
+def bit_vector_match_status_bed(output_dir, logger, *, uid, parental=None):
+    """Write an indexed IGV BED9 track, accepting batches in chromosome order."""
+    suffix = f".{parental}" if parental else ""
+    bed = Path(output_dir) / f"{uid}.bit-vector-sites-match-status{suffix}.bed"
+    compressed = f"{bed}.gz"
+    with bed.open("w") as handle:
+        # IGV accepts a comment-prefixed track line, which Tabix skips on fetch.
+        handle.write("#track itemRgb=On\n")
+        yield handle
+    pysam.tabix_compress(str(bed), compressed, force=True)
+    pysam.tabix_index(compressed, preset="bed", force=True)
+    bed.unlink()
+    logger.info("Wrote SNV match/mismatch track to '%s'", compressed)
+
+
+def append_bit_vector_sites(handle: TextIO, sites: pl.DataFrame) -> None:
+    """Append sorted one-base BED features with a label and color per SNV."""
+    mismatch = pl.col("mismatch")
+    status = pl.when(mismatch).then(pl.lit("Mismatch")).otherwise(pl.lit("Match"))
+    version_sort(sites).select(
+        "chrom", "start", "end",
+        pl.concat_str(status, pl.lit(":"), "REF", pl.lit(">"), "ALT").alias("name"),
+        pl.lit(0).alias("score"),
+        pl.lit(".").alias("strand"),
+        pl.col("start").alias("thickStart"),
+        pl.col("end").alias("thickEnd"),
+        pl.when(mismatch).then(pl.lit("200,35,45")).otherwise(pl.lit("0,128,55")).alias("itemRgb"),
+    ).write_csv(handle, separator="\t", include_header=False)
 
 
 def write_df_to_vcf(df, vcf, uid=None):

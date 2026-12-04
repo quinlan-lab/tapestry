@@ -75,15 +75,9 @@ def build_results_manifest(
             "maternal_hap_map_header": _artifact(
                 f"{root}/{sample_id}.hap-map-blocks.maternal.bed.header"
             ),
-            "mismatch_bed": _artifact(
-                f"{root}/{sample_id}.bit-vector-sites-mismatches.bed"
-            ),
-            "mismatch_bed_header": _artifact(
-                f"{root}/{sample_id}.bit-vector-sites-mismatches.bed.header"
-            ),
-            "mismatch_vcf": _artifact(
-                f"{root}/{sample_id}.bit-vector-sites-mismatches.vcf.gz",
-                f"{root}/{sample_id}.bit-vector-sites-mismatches.vcf.gz.tbi",
+            "snv_match_status_bed": _artifact(
+                f"{root}/{sample_id}.bit-vector-sites-match-status.bed.gz",
+                f"{root}/{sample_id}.bit-vector-sites-match-status.bed.gz.tbi",
             ),
             "qc": _artifact(f"{root}/{sample_id}.phasing-qc.json"),
         }
@@ -126,7 +120,7 @@ def build_results_manifest(
         }
 
     result = {
-        "schema_version": 1,
+        "schema_version": 2,
         "project_id": project_id,
         "status": "complete",
         "config_fingerprint": config["_tapestry"]["config_fingerprint"],

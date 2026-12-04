@@ -2,6 +2,21 @@ import polars as pl
 from pathlib import Path
 import gzip 
 
+
+def read_match_status_mismatches(path: Path) -> pl.DataFrame:
+    """Read mismatch coordinates from a BGZF BED9 match-status track."""
+    schema = {"chrom": pl.String, "start": pl.Int64, "end": pl.Int64}
+    rows = []
+    with gzip.open(path, "rt") as handle:
+        for line in handle:
+            if line.startswith("#"):
+                continue
+            chrom, start, end, name, _ = line.split("\t", maxsplit=4)
+            if name.partition(":")[0] == "Mismatch":
+                rows.append((chrom, int(start), int(end)))
+    return pl.DataFrame(rows, schema=schema, orient="row")
+
+
 def get_header(filename):
     with open(filename) as fh: 
         lines = fh.readlines()

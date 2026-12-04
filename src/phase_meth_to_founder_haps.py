@@ -1,9 +1,9 @@
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 import json
 import logging
 from pathlib import Path
-from typing import cast
+from typing import TextIO, cast
 import bioframe as bf # https://bioframe.readthedocs.io/en/latest/index.html
 import polars as pl
 import pyBigWig
@@ -23,6 +23,8 @@ from get_meth_hap1_hap2 import (
 )
 from util.write_data import (
     add_bigwig_entries,
+    append_bit_vector_sites,
+    bit_vector_match_status_bed,
     write_bed,
     write_bit_vector_mismatches_bed,
     write_bit_vector_mismatches_vcf,
@@ -262,7 +264,7 @@ def _phase_one_chromosome(
     vcf_iht_phased: str,
     read_phase_blocks: pl.DataFrame,
     iht_blocks: pl.DataFrame,
-) -> tuple[pl.DataFrame, pl.DataFrame, int, int, int]:
+) -> tuple[pl.DataFrame, pl.DataFrame, int, int]:
     """Build compact hap-map outputs while large chromosome tables are local."""
     read_phasing = get_read_phasing(vcf_read_phased, chrom)
     iht_phasing = get_iht_phasing(uid, vcf_iht_phased, chrom)
@@ -272,11 +274,10 @@ def _phase_one_chromosome(
         iht_phasing,
         iht_blocks.filter(pl.col("chrom") == chrom),
     )
-    hap_map, informative_sites, mismatches = get_hap_map(all_phasing)
+    hap_map, informative_sites = get_hap_map(all_phasing)
     return (
         hap_map,
-        mismatches,
-        len(informative_sites),
+        informative_sites,
         len(read_phasing),
         len(iht_phasing),
     )
@@ -291,7 +292,8 @@ def build_hap_map_by_chromosome(
     vcf_iht_phased: str,
     txt_iht_blocks: str,
     logger: logging.Logger,
-) -> tuple[pl.DataFrame, pl.DataFrame, int]:
+    match_status_bed: TextIO | None = None,
+) -> tuple[pl.DataFrame, pl.DataFrame | None, int, int]:
     """Reconcile VCF phasing in chromosome-sized batches."""
     ordered_regions = _ordered_autosomes(regions)
     read_phase_blocks = get_read_phase_blocks(tsv_read_phase_blocks)
@@ -305,8 +307,9 @@ def build_hap_map_by_chromosome(
     hap_maps: list[pl.DataFrame] = []
     mismatch_frames: list[pl.DataFrame] = []
     informative_site_count = 0
+    mismatch_site_count = 0
     for chrom in ordered_regions:
-        hap_map, mismatches, informative, read_hets, inheritance_hets = (
+        hap_map, sites, read_hets, inheritance_hets = (
             _phase_one_chromosome(
                 uid=uid,
                 chrom=chrom,
@@ -316,24 +319,30 @@ def build_hap_map_by_chromosome(
                 iht_blocks=iht_blocks,
             )
         )
+        mismatches = sites.filter("mismatch").drop("mismatch")
         hap_maps.append(hap_map)
-        mismatch_frames.append(mismatches)
-        informative_site_count += informative
+        informative_site_count += len(sites)
+        mismatch_site_count += len(mismatches)
+        if match_status_bed is None:
+            mismatch_frames.append(mismatches)
+        else:
+            append_bit_vector_sites(match_status_bed, sites)
         logger.info(
             "%s: read-phased hets=%s, inheritance hets=%s, informative "
             "sites=%s, hap-map blocks=%s, mismatches=%s",
             chrom,
             read_hets,
             inheritance_hets,
-            informative,
+            len(sites),
             len(hap_map),
             len(mismatches),
         )
 
     return (
         version_sort(pl.concat(hap_maps, rechunk=True)),
-        version_sort(pl.concat(mismatch_frames, rechunk=True)),
+        version_sort(pl.concat(mismatch_frames, rechunk=True)) if mismatch_frames else None,
         informative_site_count,
+        mismatch_site_count,
     )
 
 
@@ -463,6 +472,8 @@ def main():
     parser.add_argument('--reference_name', default=REFERENCE_GENOME, help='Reference label used in BigWig filenames')
     parser.add_argument('--regions', required=True, help='Comma-separated autosomes to process')
     parser.add_argument('--no-bigwig', action='store_true', help='Do not write BigWig outputs')
+    parser.add_argument('--legacy-mismatch-outputs', action='store_true',
+                        help='Write mismatch-only BED and VCF files for the archived workflow')
     parser.add_argument('--output_dir', required=True, help='Output directory')
     args = parser.parse_args()
 
@@ -485,8 +496,11 @@ def main():
     if not regions:
         parser.error("--regions must contain at least one autosome")
     
-    df_hap_map, df_sites_mismatch, informative_site_count = (
-        build_hap_map_by_chromosome(
+    track = nullcontext() if args.legacy_mismatch_outputs else bit_vector_match_status_bed(
+        output_dir, logger, uid=args.uid,
+    )
+    with track as match_status_bed:
+        df_hap_map, df_sites_mismatch, informative_site_count, mismatch_site_count = build_hap_map_by_chromosome(
             uid=args.uid,
             regions=regions,
             vcf_read_phased=args.vcf_read_phased,
@@ -494,11 +508,11 @@ def main():
             vcf_iht_phased=args.vcf_iht_phased,
             txt_iht_blocks=args.txt_iht_blocks,
             logger=logger,
+            match_status_bed=match_status_bed,
         )
-    )
     logger.info(f"Got hap map: {len(df_hap_map)} rows, {len(df_hap_map.columns)} columns")
     logger.info("Got %s informative heterozygous sites", informative_site_count)
-    logger.info(f"Got heterozygous sites where read-based and inheritance-based bit vectors don't match: {len(df_sites_mismatch)} rows, {len(df_sites_mismatch.columns)} columns")
+    logger.info("Got %s heterozygous sites with bit-vector mismatches", mismatch_site_count)
     
     write_hap_map_blocks(df_hap_map, args.uid, "paternal", args.output_dir)
     write_hap_map_blocks(df_hap_map, args.uid, "maternal", args.output_dir)
@@ -507,10 +521,9 @@ def main():
     write_bed(args.output_dir, df_hap_map, f"{args.uid}.hap-map-blocks")
     logger.info(f"Wrote hap-map blocks to '{args.output_dir}'")
     
-    write_bit_vector_mismatches_vcf(args.output_dir, df_sites_mismatch, logger, uid=args.uid)
-    write_bit_vector_mismatches_bed(args.output_dir, df_sites_mismatch, logger, uid=args.uid)    
-
-    mismatch_site_count = len(df_sites_mismatch)
+    if df_sites_mismatch is not None:
+        write_bit_vector_mismatches_vcf(args.output_dir, df_sites_mismatch, logger, uid=args.uid)
+        write_bit_vector_mismatches_bed(args.output_dir, df_sites_mismatch, logger, uid=args.uid)
 
     enabled_modes, methylation_rows = phase_methylation_by_chromosome(
         uid=args.uid,

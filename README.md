@@ -57,7 +57,7 @@ Outputs are chromosome-specific under `--outdir`:
 | Directory | Contents |
 |---|---|
 | `per_chrom_phased/` | Indexed phased VCF, raw recombination report, screened crossover TSV/BED |
-| `per_chrom_hap_maps/CHROM/` | Paternal/maternal maps, mismatch BEDs/VCFs, headers/indexes, full-precision `*.hap-map.tsv` with child and parent phase-set IDs, `merged-hap-map.tsv` and `inferred-crossovers.tsv` |
+| `per_chrom_hap_maps/CHROM/` | Paternal/maternal maps, indexed SNV match/mismatch BEDs, full-precision `*.hap-map.tsv` with child and parent phase-set IDs, `merged-hap-map.tsv` and `inferred-crossovers.tsv` |
 | `per_chrom_calling/CHROM/` | Indexed haplotagged BAMs and pb-CpG-tools caller outputs |
 | `per_chrom_methylation/CHROM/` | `trio.dna-methylation.all_cpgs.sorted.bed.gz` and `.tbi`, six haplotype and three combined BigWigs, `trio.model.qc.json` |
 | `igv/CHROM/` | `trio.xml` session, `trio.display.vcf.gz` with family roles appended to sample IDs, and three per-member `SAMPLE.allele-specific-cpgs.bed.gz` tracks. The VCF and BED tracks have `.tbi` indexes. |
@@ -71,7 +71,10 @@ Outputs are chromosome-specific under `--outdir`:
 Each trio run publishes one IGV Desktop session per chromosome at
 `<outdir>/igv/CHROM/trio.xml`, linking phased variants, haplotagged reads,
 haplotype maps, model-based methylation BigWigs (0–1 scale), and allele-specific CpG
-tracks.
+tracks. The child's paternal and maternal **SNV matches and mismatches** tracks show
+green for a match and red for a mismatch against the parent's assigned
+haplotype. Each track includes only the SNVs used in its bit-vector comparisons.
+The same BEDs supply the mismatch locations for CpG proximity annotations.
 
 After the workflow finishes:
 
@@ -151,16 +154,23 @@ Outputs are organized under `--outdir`:
 
 | Path | Contents |
 |---|---|
-| `samples/SAMPLE/` | Indexed `SAMPLE.dna-methylation.all-cpgs.bed.gz`, paternal and maternal BigWigs, haplotype maps, phasing mismatches, and QC |
+| `samples/SAMPLE/` | Indexed `SAMPLE.dna-methylation.all-cpgs.bed.gz`, paternal and maternal BigWigs, haplotype maps, indexed SNV match/mismatch BED, and QC |
 | `reference/`, `inheritance/` | Reference CpGs and inheritance-phasing outputs |
 | `visualizations/` | Offline haplotype ancestry and transmission QC views |
 | `pipeline_info/` | Validated inputs, `resolved-run.json` settings, and provenance |
-| `results-manifest.json` | Published relative paths, indexes, and sample statuses |
+| `results-manifest.json` | Published relative paths, indexes, and sample statuses. Schema version 2 lists the combined BED as `founder_phasing.snv_match_status_bed`. |
 
 - [Pedigree output column definitions](docs/pedigree-output-columns.md)
 - [Pedigree validation, inheritance phasing, and methylation](docs/pedigree-phasing-and-methylation.md)
 
 ### Visualization
+
+In IGV Desktop, load `samples/SAMPLE/SAMPLE.bit-vector-sites-match-status.bed.gz`
+with its `.tbi` alongside it. Green SNVs agree between read-backed and
+inheritance-backed phasing after the block's haplotype assignment. Red SNVs
+disagree. Only SNVs used in the bit-vector comparison appear.
+The feature name shows the classification and the REF-to-ALT change. The same
+BED supplies the mismatch locations for CpG proximity annotations.
 
 <details>
 <summary><strong>IGV example of founder-phased methylation</strong></summary>

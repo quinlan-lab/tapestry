@@ -83,10 +83,13 @@ class AllCpgWorkflowTests(unittest.TestCase):
             ]
             founder_header.write_text("\n".join(founder_columns) + "\n", encoding="utf-8")
             founder.write_text("chr1\t1\t2\t.\t.\t0.75\t0.25\n", encoding="utf-8")
-            mismatch = root / "mismatch.bed"
-            mismatch_header = root / "mismatch.bed.header"
-            mismatch_header.write_text("chrom\nstart\nend\nREF\nALT\n", encoding="utf-8")
-            mismatch.write_text("chr1\t1\t2\tC\tT\n", encoding="utf-8")
+            match_status = _bgzip(
+                root / "match-status.bed.gz",
+                "#track itemRgb=On\n"
+                "chr1\t1\t2\tMismatch:C>T\t0\t.\t1\t2\t200,35,45\n"
+                "chr1\t6\t7\tMatch:C>T\t0\t.\t6\t7\t0,128,55\n",
+                "bed",
+            )
             joint_vcf = _bgzip(
                 root / "joint.vcf.gz",
                 "##fileformat=VCFv4.2\n"
@@ -102,14 +105,14 @@ class AllCpgWorkflowTests(unittest.TestCase):
                 model,
                 founder,
                 founder_header,
-                mismatch,
-                mismatch_header,
+                match_status,
                 joint_vcf,
                 "CHILD",
                 ["chr1"],
-                50,
+                2,
             )
             self.assertEqual(frame["start_cpg"].to_list(), [1, 6, 8])
+            self.assertEqual(frame["cpg_is_within_mismatch_window"].to_list(), [True, False, False])
             self.assertEqual(frame["methylation_level_count"].dtype, pl.Float64)
             sample_created = frame.filter(pl.col("start_cpg") == 8)
             self.assertEqual(sample_created["methylation_level_model"].item(), 0.25)
@@ -154,6 +157,13 @@ class AllCpgWorkflowTests(unittest.TestCase):
                 resolved, selected, [_sample_qc(root)], output
             )
             self.assertEqual(manifest["selected_samples"], ["CHILD"])
+            self.assertEqual(manifest["schema_version"], 2)
+            founder = manifest["samples"]["CHILD"]["founder_phasing"]
+            self.assertFalse({"mismatch_bed", "mismatch_bed_header", "mismatch_vcf"} & founder.keys())
+            self.assertEqual(
+                founder["snv_match_status_bed"]["path"],
+                "samples/CHILD/CHILD.bit-vector-sites-match-status.bed.gz",
+            )
             self.assertEqual(
                 manifest["reference"]["cpgs"]["path"],
                 "reference/TESTREF.autosomes.cpgs.bed.gz",

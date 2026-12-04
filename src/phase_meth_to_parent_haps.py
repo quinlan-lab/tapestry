@@ -14,6 +14,8 @@ from report_whatshap_crossovers import DISTANCE_BP, read_unresolved_spans
 from get_meth_hap1_hap2 import read_meth_hap1_hap2
 from shell import shell
 from write_data import (
+    append_bit_vector_sites,
+    bit_vector_match_status_bed,
     write_bit_vector_mismatches_bed, 
     write_bit_vector_mismatches_vcf,
     write_bed, 
@@ -261,10 +263,12 @@ def main():
     parser.add_argument('--bed_meth_model_hap2_mom')
 
     parser.add_argument('--output_dir', required=True, help='Output directory')
+    parser.add_argument('--legacy-mismatch-outputs', action='store_true',
+                        help='Write mismatch-only BED and VCF files for the archived workflow')
     parser.add_argument(
         '--skip-methylation', action='store_true',
         help=(
-            'Produce only the hap-map blocks and bit-vector mismatch sites '
+            'Produce the hap-map blocks and SNV match/mismatch outputs '
             '(steps 1-3) from the WhatsHap pedmec-phased VCF and blocks, and '
             'skip reading methylation and all downstream methylation phasing '
             'and bigwig output (steps 4-7). Lets you scan for recombinations '
@@ -325,12 +329,16 @@ def main():
     )
     logger.info(f"Number of het sites in dad: {len(df_kid_dad)}, Number of het sites in mom: {len(df_kid_mom)}")
 
+    def write_site_status(parental: str, sites: pl.DataFrame) -> None:
+        with bit_vector_match_status_bed(args.output_dir, logger, uid=kid_id, parental=parental) as bed:
+            append_bit_vector_sites(bed, sites)
+
     # Step 3: Construct a hap map, consisting of intervals ("hap-map blocks") in which
     # haplotypes in the kid are mapped to haplotypes in the parents
     logger.info("Constructing hap map (hap-map blocks mapping kid haplotypes to parent haplotypes)...")
     df_hap_map_pat, df_hap_map_mat, df_mismatch_pat, df_mismatch_mat = get_hap_map(
         df_kid_dad, df_kid_mom, unresolved_spans=unresolved_spans,
-        include_phase_sets=True,
+        include_phase_sets=True, write_site_status=None if args.legacy_mismatch_outputs else write_site_status,
     )
     logger.info(f"Paternal hap map: {len(df_hap_map_pat)} blocks, Maternal hap map: {len(df_hap_map_mat)} blocks")
     logger.info(f"Paternal bitvector mismatches: {len(df_mismatch_pat)}, Maternal bitvector mismatches: {len(df_mismatch_mat)}")
@@ -344,16 +352,15 @@ def main():
     write_hap_map_blocks(df_hap_map_mat, kid_id, "maternal", args.output_dir, num_het_SNVs_column="num_het_SNVs_in_parent")
     logger.info(f"Wrote hap-map blocks to '{args.output_dir}'")
 
-    # Write bitvector mismatch sites to BED (for later proximity computation) and VCF (for IGV visualization)
-    write_bit_vector_mismatches_bed(args.output_dir, df_mismatch_pat, logger, uid=kid_id, parental="paternal")
-    write_bit_vector_mismatches_bed(args.output_dir, df_mismatch_mat, logger, uid=kid_id, parental="maternal")
-    write_bit_vector_mismatches_vcf(args.output_dir, df_mismatch_pat, logger, uid=kid_id, parental="paternal")
-    write_bit_vector_mismatches_vcf(args.output_dir, df_mismatch_mat, logger, uid=kid_id, parental="maternal")
+    if args.legacy_mismatch_outputs:
+        for parental, mismatches in (("paternal", df_mismatch_pat), ("maternal", df_mismatch_mat)):
+            write_bit_vector_mismatches_bed(args.output_dir, mismatches, logger, uid=kid_id, parental=parental)
+            write_bit_vector_mismatches_vcf(args.output_dir, mismatches, logger, uid=kid_id, parental=parental)
 
     if args.skip_methylation:
         logger.info(
             "--skip-methylation set: produced hap-map blocks and bit-vector "
-            "mismatch sites only; skipping methylation phasing (steps 4-7)."
+            "match/mismatch outputs; skipping methylation phasing (steps 4-7)."
         )
         logger.info(f"Done running '{__file__}'")
         return

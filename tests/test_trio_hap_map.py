@@ -237,7 +237,10 @@ class TrioCrossoverMatchingTests(unittest.TestCase):
             self.assertEqual(nested[f"phase_block_id_{parent}"].to_list(),
                              ["500" if parent == "dad" else "100"] * 3)
 
-        pat, mat, mismatch_pat, mismatch_mat = get_hap_map(kid_dad, kid_mom, unresolved_spans=spans)
+        site_statuses = {}
+        pat, mat, mismatch_pat, mismatch_mat = get_hap_map(
+            kid_dad, kid_mom, unresolved_spans=spans, write_site_status=site_statuses.__setitem__,
+        )
         self.assertEqual(pat.select("start", "end", "paternal_haplotype", TRIO_NUM_HET_SNVS_COLUMN).rows(), [
             (99, 229, "A", 3), (260, 599, "B", 7), (499, 502, "A", 3), (680, 900, "A", 4),
         ])
@@ -246,10 +249,17 @@ class TrioCrossoverMatchingTests(unittest.TestCase):
         ])
         self.assertEqual(mismatch_pat["end"].to_list(), [150])
         self.assertEqual(mismatch_mat["end"].to_list(), [300])
-        for parent, paired, hap_map in [("father", kid_dad, pat), ("mother", kid_mom, mat)]:
+        for parent, side, paired, hap_map, mismatch_pos in [
+            ("father", "paternal", kid_dad, pat, 150),
+            ("mother", "maternal", kid_mom, mat, 300),
+        ]:
             eligible = [pos for pos in paired["end"]
                         if all(not start < pos <= end for _, start, end in spans[parent])]
             self.assertEqual(hap_map[TRIO_NUM_HET_SNVS_COLUMN].sum(), len(eligible))
+            self.assertEqual(
+                site_statuses[side].sort("end").select("end", "mismatch").rows(),
+                [(pos, pos == mismatch_pos) for pos in eligible],
+            )
 
         empty, _, mismatches, _ = get_hap_map(kid_dad, kid_mom, unresolved_spans={
             "father": [("chr1", 0, 900)],

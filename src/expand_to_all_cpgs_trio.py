@@ -18,7 +18,7 @@ import polars as pl
 import bioframe as bf
 
 
-from read_data import read_bed_and_header
+from read_data import read_bed_and_header, read_match_status_mismatches
 from write_data import write_methylation
 from get_meth_hap1_hap2 import read_meth_level
 from shell import shell
@@ -143,21 +143,20 @@ def expand_meth_to_all_cpgs(df_all_cpgs_in_reference, df_meth_unphased, df_meth_
     return df
 
 
-def _compute_proximity_one_side(df, bed_het_site_mismatches, side):
+def _compute_proximity_one_side(df, mismatch_sites, side):
     """Compute proximity of each CpG site to the nearest mismatch site for one parental side.
 
     Args:
         df: DataFrame with all CpG sites
-        bed_het_site_mismatches: path to mismatch BED file (paternal or maternal)
+        mismatch_sites: DataFrame of mismatch coordinates
         side: 'pat' or 'mat'
 
     Returns:
         DataFrame with an added is_within_{distance}bp_of_mismatch_site_{side} column
     """
-    if Path(bed_het_site_mismatches).stat().st_size == 0:
+    if mismatch_sites.is_empty():
         return df.with_columns(pl.lit(False).alias(
             f'is_within_{CPG_SITE_MISMATCH_SITE_DISTANCE}bp_of_mismatch_site_{side}'))
-    df_sites_mismatch = read_bed_and_header(bed_het_site_mismatches)
 
     # Integer columns that bioframe's closest() will convert to float (due to NaN)
     int_columns = {
@@ -183,7 +182,7 @@ def _compute_proximity_one_side(df, bed_het_site_mismatches, side):
         .from_pandas(
             bf.closest(
                 df.to_pandas(),
-                df_sites_mismatch.to_pandas()
+                mismatch_sites.to_pandas()
             )
         )
         .cast(int_columns) # type: ignore 
@@ -193,7 +192,6 @@ def _compute_proximity_one_side(df, bed_het_site_mismatches, side):
         )
         .drop([
             "chrom_", "start_", "end_",
-            "REF_", "ALT_",
             "distance"
         ])
     )
@@ -201,23 +199,34 @@ def _compute_proximity_one_side(df, bed_het_site_mismatches, side):
     return df
 
 
+def annotate_mismatch_proximity(
+    df: pl.DataFrame, paternal_mismatches: pl.DataFrame, maternal_mismatches: pl.DataFrame,
+) -> pl.DataFrame:
+    """Annotate CpG proximity to paternal and maternal mismatch coordinates."""
+    df = _compute_proximity_one_side(df, paternal_mismatches, 'pat')
+    return _compute_proximity_one_side(df, maternal_mismatches, 'mat')
+
+
+def _read_snv_bed_mismatches(path: str | Path) -> pl.DataFrame:
+    bed = Path(path)
+    if bed.suffix == ".gz":
+        return read_match_status_mismatches(bed)
+    if bed.stat().st_size:
+        return read_bed_and_header(bed).select("chrom", "start", "end")
+    return pl.DataFrame()
+
+
 def compute_proximity_to_mismatched_heterozygous_sites(
     df_meth_parent_phased_all_cpgs,
-    bed_het_site_mismatches_pat,
-    bed_het_site_mismatches_mat,
+    paternal_snv_bed,
+    maternal_snv_bed,
 ):
-    """Compute proximity of each CpG site to nearest paternal and maternal mismatch sites."""
-    df = _compute_proximity_one_side(
+    """Load SNV BEDs for the historical CLI and annotate CpG proximity."""
+    return annotate_mismatch_proximity(
         df_meth_parent_phased_all_cpgs,
-        bed_het_site_mismatches_pat,
-        'pat',
+        _read_snv_bed_mismatches(paternal_snv_bed),
+        _read_snv_bed_mismatches(maternal_snv_bed),
     )
-    df = _compute_proximity_one_side(
-        df,
-        bed_het_site_mismatches_mat,
-        'mat',
-    )
-    return df
 
 
 def reduce_to_phasable_chromosomes(df):

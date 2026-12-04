@@ -13,9 +13,10 @@ import pyBigWig
 from get_meth_hap1_hap2 import read_meth_hap1_hap2, read_meth_level
 from phase_meth_to_parent_haps import phase_meth_to_parent_haplotypes
 from expand_to_all_cpgs_trio import (
-    expand_meth_to_all_cpgs, compute_proximity_to_mismatched_heterozygous_sites,
+    expand_meth_to_all_cpgs, annotate_mismatch_proximity,
     get_joint_called_variants, label_with_variants, label_cpgs_as_allele_specific,
 )
+from read_data import read_match_status_mismatches
 from write_data import add_bigwig_entries, write_methylation
 
 
@@ -83,9 +84,11 @@ def run(args):
     for frame in combined[1:]:
         unphased = unphased.join(frame, on=['chrom', 'start', 'end'], how='full', coalesce=True)
     frame = expand_meth_to_all_cpgs(reference, unphased, phased)
-    frame = compute_proximity_to_mismatched_heterozygous_sites(
-        frame, args.map_dir / f'{args.kid_id}.bit-vector-sites-mismatches.paternal.bed',
-        args.map_dir / f'{args.kid_id}.bit-vector-sites-mismatches.maternal.bed')
+    paternal_mismatches, maternal_mismatches = (
+        read_match_status_mismatches(args.map_dir / f'{args.kid_id}.bit-vector-sites-match-status.{side}.bed.gz')
+        for side in ('paternal', 'maternal')
+    )
+    frame = annotate_mismatch_proximity(frame, paternal_mismatches, maternal_mismatches)
     variants = get_joint_called_variants(args.kid_id, args.dad_id, args.mom_id, args.annotation_vcf)
     frame = label_cpgs_as_allele_specific(label_with_variants(frame, variants))
     write_methylation(frame, str(out / 'trio.dna-methylation.all_cpgs.bed'),

@@ -67,8 +67,10 @@ def build_session(root: Path, chrom: str, ids: list[str],
                 maps = root / 'per_chrom_hap_maps' / chrom
                 add_track(resources, panel, session_dir, maps / f'{uid}.hap-map-blocks.{side}.bed.gz',
                           f'{uid} (kid) {side} haplotype map', 'bed')
-                item = add_track(resources, panel, session_dir, maps / f'{uid}.bit-vector-sites-mismatches.{side}.vcf.gz',
-                                 f'{uid} (kid) {side} bit-vector mismatches', 'vcf')
-                item.set('showGenotypes', 'false')
+                item = add_track(
+                    resources, panel, session_dir, maps / f'{uid}.bit-vector-sites-match-status.{side}.bed.gz',
+                    f'{uid} (kid) {side} SNV matches and mismatches', 'bed',
+                )
+                item.set('showFeatureNames', 'false')
     ET.indent(session)
     return ET.ElementTree(session)
