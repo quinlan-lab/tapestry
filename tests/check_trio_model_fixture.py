@@ -79,9 +79,12 @@ def check(results, docker_runtime=False):
     assert session.getroot().get('locus') == 'chr22:20500000-21500000'
     resources = session.findall('./Resources/Resource')
     assert len(resources) == 21
+    sequence_class = 'org.broad.igv.track.SequenceTrack'
+    sequence_tracks = session.findall(f'./Panel[@name="DataPanel"]/Track[@clazz="{sequence_class}"]')
+    assert [track.get('id') for track in sequence_tracks] == ['Reference sequence']
     assert {r.attrib['path'] for r in resources} == {
         track.attrib['id'] for track in session.findall('./Panel/Track')
-        if track.get('clazz') != 'org.broad.igv.sam.CoverageTrack'}
+        if track.get('clazz') not in ('org.broad.igv.sam.CoverageTrack', sequence_class)}
     for resource in resources:
         relative = resource.attrib['path']
         path = (session_path.parent / unquote(relative)).resolve()
