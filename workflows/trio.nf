@@ -233,7 +233,7 @@ process CREATE_TRIO_IGV_SESSION {
     publishDir "${publish_root}/igv/${chrom}", mode: 'copy', overwrite: true
 
     input:
-    tuple val(chrom), val(target), path(annotations)
+    tuple val(chrom), val(target), path(annotations), path(phased_vcf)
     path ped, stageAs: 'trio.ped'
     path session_builder
     path shell_helpers
@@ -241,6 +241,8 @@ process CREATE_TRIO_IGV_SESSION {
 
     output:
     tuple val(chrom), path('trio.xml'), emit: sessions
+    path 'trio.display.vcf.gz'
+    path 'trio.display.vcf.gz.tbi'
 
     script:
     """
@@ -248,6 +250,10 @@ process CREATE_TRIO_IGV_SESSION {
     source ./logging.sh
     source ./trio_ped.sh
     read_trio_ids "${ped}"
+    printf '%s\\t%s_kid\\n%s\\t%s_dad\\n%s\\t%s_mom\\n' \
+        "\$kid_id" "\$kid_id" "\$dad_id" "\$dad_id" "\$mom_id" "\$mom_id" > igv-sample-names.tsv
+    bcftools reheader --samples igv-sample-names.tsv --output trio.display.vcf.gz "${phased_vcf}"
+    bcftools index --tbi trio.display.vcf.gz
     export PYTHONDONTWRITEBYTECODE=1
     python3 - "${chrom}" "${target}" "\$kid_id" "\$dad_id" "\$mom_id" <<'PY'
     import logging
@@ -394,7 +400,10 @@ workflow TRIO {
         publish_root.toString()
     )
     CREATE_TRIO_IGV_SESSION(
-        EXPAND_TRIO_MODEL.out.allele_specific_cpgs, ped,
+        EXPAND_TRIO_MODEL.out.allele_specific_cpgs.join(
+            PHASE_TRIO_CHROMOSOME.out.phased.map { chrom, vcf, _index, _report -> tuple(chrom, vcf) },
+            failOnDuplicate: true, failOnMismatch: true),
+        ped,
         file("${projectDir}/src/create_trio_igv_session.py", checkIfExists: true),
         shell_helpers, publish_root.toString()
     )

@@ -15,9 +15,11 @@ def check(results, docker_runtime=False):
     bed = output / 'trio.dna-methylation.all_cpgs.sorted.bed.gz'
     frame = pl.read_csv(bed, separator='\t', comment_prefix='##', infer_schema_length=None)
     assert not any(c.endswith('_count') for c in frame.columns)
-    assert frame['start_cpg'].min() >= 20499999
-    assert frame['start_cpg'].max() < 21500000
-    assert frame['start_cpg'].is_sorted()
+    cpg_starts = frame['start_cpg']
+    min_start, max_start = cpg_starts.min(), cpg_starts.max()
+    assert isinstance(min_start, int) and isinstance(max_start, int), 'Expected integer CpG coordinates'
+    assert 20499999 <= min_start <= max_start < 21500000
+    assert cpg_starts.is_sorted()
     assert set(frame['paternal_haplotype'].drop_nulls()) == {'A', 'B'}
     assert set(frame['maternal_haplotype'].drop_nulls()) <= {'C', 'D'}
     assert frame.filter(pl.col('start_cpg') < 20959351)['paternal_haplotype'].drop_nulls().unique().to_list() == ['A']
@@ -64,14 +66,22 @@ def check(results, docker_runtime=False):
             assert tagged
     session_path = results / 'igv/chr22/trio.xml'
     assert {path.name for path in session_path.parent.iterdir()} == {
-        'trio.xml', *(f'{uid}.allele-specific-cpgs.bed.gz{suffix}'
+        'trio.xml', 'trio.display.vcf.gz', 'trio.display.vcf.gz.tbi',
+        *(f'{uid}.allele-specific-cpgs.bed.gz{suffix}'
                       for uid in ('NA12879', 'NA12877', 'NA12878') for suffix in ('', '.tbi'))}
+    sample_labels = {'NA12879': 'NA12879_kid', 'NA12877': 'NA12877_dad', 'NA12878': 'NA12878_mom'}
+    with (pysam.VariantFile(str(results / 'per_chrom_phased/chr22.phased.vcf.gz')) as phased,
+          pysam.VariantFile(str(session_path.with_name('trio.display.vcf.gz'))) as display):
+        assert list(display.header.samples) == [sample_labels[uid] for uid in phased.header.samples]
+        for original, relabeled in zip(phased.fetch('chr22'), display.fetch('chr22'), strict=True):
+            assert str(original) == str(relabeled)
     session = ET.parse(session_path)
     assert session.getroot().get('locus') == 'chr22:20500000-21500000'
     resources = session.findall('./Resources/Resource')
     assert len(resources) == 21
     assert {r.attrib['path'] for r in resources} == {
-        track.attrib['id'] for track in session.findall('./Panel/Track')}
+        track.attrib['id'] for track in session.findall('./Panel/Track')
+        if track.get('clazz') != 'org.broad.igv.sam.CoverageTrack'}
     for resource in resources:
         relative = resource.attrib['path']
         path = (session_path.parent / unquote(relative)).resolve()

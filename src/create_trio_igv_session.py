@@ -42,22 +42,26 @@ def build_session(root: Path, chrom: str, ids: list[str],
     resources = ET.SubElement(session, 'Resources')
     session_dir = root / 'igv' / chrom
 
-    panel = ET.SubElement(session, 'Panel', name='DataPanel', height='200')
-    add_track(resources, panel, session_dir, root / 'per_chrom_phased' / f'{chrom}.phased.vcf.gz',
+    overview = ET.SubElement(session, 'Panel', name='DataPanel', height='250')
+    add_track(resources, overview, session_dir, session_dir / 'trio.display.vcf.gz',
               'Trio phased variants', 'vcf')
-    add_track(resources, panel, session_dir, root / 'per_chrom_phased' / f'{chrom}.crossovers.bed',
+    add_track(resources, overview, session_dir, root / 'per_chrom_phased' / f'{chrom}.crossovers.bed',
               f'{ids[0]} (kid) crossover candidates', 'bed', '0,128,80')
     for i, (role, uid, labels) in enumerate(zip(('kid', 'dad', 'mom'), ids,
                                                (('pat', 'mat'), ('A', 'B'), ('C', 'D')))):
         panel = ET.SubElement(session, 'Panel', name=f'Panel_{role}', height='450')
-        add_track(resources, panel, session_dir, root / 'per_chrom_calling' / chrom / 'haplotagged' / f'{role}.haplotagged.bam',
-                  f'{uid} ({role}) haplotagged reads', 'bam')
+        bam = root / 'per_chrom_calling' / chrom / 'haplotagged' / f'{role}.haplotagged.bam'
+        reads = add_track(resources, panel, session_dir, bam, f'{uid} ({role}) haplotagged reads', 'bam')
+        # IGV loads coverage from the BAM under a separate track ID.
+        ET.SubElement(overview, 'Track', id=f"{reads.attrib['id']}_coverage", name=f'{role.title()} coverage',
+                      clazz='org.broad.igv.sam.CoverageTrack', visible='true')
         for label, color in zip(('combined', *labels), ('0,128,0', '0,0,255', '255,0,0')):
             add_track(resources, panel, session_dir, methylation / f'{uid}.dna-methylation.{label}.model.hg38.bw',
                       f'{uid} ({role}) model methylation {label}', 'bigwig', color)
         if allele_specific_cpg_beds:
-            add_track(resources, panel, session_dir, allele_specific_cpg_beds[i],
-                      f'{uid} ({role}) allele-specific CpGs', 'bed', '128,0,128')
+            item = add_track(resources, panel, session_dir, allele_specific_cpg_beds[i],
+                             f'{uid} ({role}) allele-specific CpGs', 'bed', '128,0,128')
+            item.set('showFeatureNames', 'false')
         if role == 'kid':
             for side in ('paternal', 'maternal'):
                 maps = root / 'per_chrom_hap_maps' / chrom

@@ -15,9 +15,11 @@ class TrioIgvTests(unittest.TestCase):
         self.root = Path(self.tmp.name) / 'results with spaces'
         self.ids = ['K', 'F', 'M']
 
-    def session(self, chrom='chr22', locus=None):
+    def session(self, chrom: str = 'chr22', locus: str | None = None) -> ET.Element:
         beds = [self.root / 'igv' / chrom / f'{uid}.allele-specific-cpgs.bed.gz' for uid in self.ids]
-        return build_session(self.root, chrom, self.ids, locus, beds).getroot()
+        session = build_session(self.root, chrom, self.ids, locus, beds).getroot()
+        assert session is not None, 'Expected an IGV session XML root'
+        return session
 
     def test_resources_roles_and_methylation_scale(self):
         session = self.session(locus='chr22:20950000-20970000')
@@ -26,14 +28,23 @@ class TrioIgvTests(unittest.TestCase):
         resources = session.findall('./Resources/Resource')
         self.assertEqual(len(resources), 21)
         tracks = session.findall('./Panel/Track')
-        self.assertEqual({track.get('id') for track in tracks}, {r.get('path') for r in resources})
+        coverage_class = 'org.broad.igv.sam.CoverageTrack'
+        self.assertEqual({t.get('id') for t in tracks if t.get('clazz') != coverage_class},
+                         {r.get('path') for r in resources})
+        coverages = [t for t in tracks if t.get('clazz') == coverage_class]
+        self.assertEqual(session.findall('./Panel[@name="DataPanel"]/Track')[2:], coverages)
+        self.assertEqual([t.get('name') for t in coverages], ['Kid coverage', 'Dad coverage', 'Mom coverage'])
         paths = {r.get('path') for r in resources}
-        self.assertIn('../../per_chrom_phased/chr22.phased.vcf.gz', paths)
+        self.assertEqual(tracks[0].get('name'), 'Trio phased variants')
+        self.assertEqual(tracks[0].get('id'), 'trio.display.vcf.gz')
         self.assertIn('../../per_chrom_calling/chr22/haplotagged/kid.haplotagged.bam', paths)
-        for role, uid in zip(('kid', 'dad', 'mom'), self.ids):
+        for role, uid, coverage in zip(('kid', 'dad', 'mom'), self.ids, coverages, strict=True):
             panel_tracks = session.findall(f'./Panel[@name="Panel_{role}"]/Track')
             self.assertEqual(len(panel_tracks), 9 if role == 'kid' else 5)
             self.assertTrue(all(t.attrib['name'].startswith(f'{uid} ({role}) ') for t in panel_tracks))
+            self.assertEqual(coverage.get('id'), panel_tracks[0].attrib['id'] + '_coverage')
+            cpg_track = next(t for t in panel_tracks if t.attrib['id'].endswith('.allele-specific-cpgs.bed.gz'))
+            self.assertEqual(cpg_track.get('showFeatureNames'), 'false')
         self.assertTrue(any(t.get('name') == 'F (dad) model methylation A' for t in tracks))
         self.assertTrue(any(t.get('name') == 'M (mom) model methylation D' for t in tracks))
         ranges = session.findall('./Panel/Track/DataRange')

@@ -60,7 +60,7 @@ Outputs are chromosome-specific under `--outdir`:
 | `per_chrom_hap_maps/CHROM/` | Paternal/maternal maps, mismatch BEDs/VCFs, headers/indexes, full-precision `*.hap-map.tsv` with child and parent phase-set IDs, `merged-hap-map.tsv` and `inferred-crossovers.tsv` |
 | `per_chrom_calling/CHROM/` | Indexed haplotagged BAMs and pb-CpG-tools caller outputs |
 | `per_chrom_methylation/CHROM/` | `trio.dna-methylation.all_cpgs.sorted.bed.gz` and `.tbi`, six haplotype and three combined BigWigs, `trio.model.qc.json` |
-| `igv/CHROM/` | `trio.xml` session and three per-member `SAMPLE.allele-specific-cpgs.bed.gz` tracks with `.tbi` indexes |
+| `igv/CHROM/` | `trio.xml` session, `trio.display.vcf.gz` with family roles appended to sample IDs, and three per-member `SAMPLE.allele-specific-cpgs.bed.gz` tracks. The VCF and BED tracks have `.tbi` indexes. |
 
 - [Trio output column definitions](docs/trio-output-columns.md)
 - [Trio phasing, crossover screening, and methylation](docs/trio-phasing-and-crossovers.md)
