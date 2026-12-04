@@ -7,7 +7,7 @@ setup, and workflow inputs.
 
 - [Trio output column definitions](trio-output-columns.md)
 - [Trio phasing, crossover screening, and methylation](trio-phasing-and-crossovers.md)
-- [Run the checked-in chr22 example](trio-chr22-example.md)
+- Run the checked-in chr22 example [locally with Docker](trio-chr22-example-local.md) or [on CHPC with Apptainer and Slurm](trio-chr22-example-chpc.md).
 
 ## Pedigree workflow
 

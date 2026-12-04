@@ -62,17 +62,8 @@ cleanup() {
 trap cleanup EXIT
 cd "$root"
 
-# The 1 Mb fixture fits small local Docker VMs and CI runners.
-cat > fixture.config <<'CONFIG'
-process {
-    withLabel: /trio_.*/ {
-        cpus = 2
-        memory = 2.GB
-    }
-}
-CONFIG
 common=(
-    run "$repo_root" -entry trio -ansi-log false -c "$root/fixture.config"
+    run "$repo_root" -entry trio -ansi-log false
     --ped "$fixture/trio.ped"
     --joint-vcf "$fixture/CEPH-1463.joint.GRCh38.deepvariant.glnexus.vcf.gz"
     --reference-fasta "$fixture/chr22.fa"
@@ -84,10 +75,12 @@ common=(
     --outdir results
 )
 if [[ -n "$container_image" ]]; then
-    common+=(-profile docker)
+    common+=(-profile docker,trio_example)
     if [[ "$container_image" != ghcr.io/quinlan-lab/tapestry:dev ]]; then
         common+=(--container "$container_image")
     fi
+else
+    common+=(-profile trio_example)
 fi
 "$nextflow_bin" "${common[@]}"
 

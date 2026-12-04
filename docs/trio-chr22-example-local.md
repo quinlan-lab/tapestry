@@ -1,4 +1,8 @@
-# Run the checked-in chr22 example
+# Run the checked-in chr22 example locally with Docker
+
+Run from the repository root with Docker and Nextflow **24.04.2 or newer**.
+CI tests Nextflow **24.04.2** with **Java 17**. Check the version your shell
+picks up with `nextflow -version`.
 
 The fixture covers GRCh38 chr22:20,500,000–21,500,000. Download its reference
 once, then run the trio workflow:
@@ -20,7 +24,7 @@ nextflow run . -entry trio -profile docker \
   -resume
 ```
 
-To view the results, follow [View in IGV](https://github.com/quinlan-lab/tapestry/blob/main/README.md#view-in-igv)
+To view the results, follow [View in IGV](../README.md#view-in-igv)
 using `trio_dev_data/output/nextflow-trio` as the data directory. If the server
 and IGV Desktop run on the same machine, skip the SSH tunnel. To inspect the
 isolated paternal crossover, zoom to `chr22:20950000-20970000`.
