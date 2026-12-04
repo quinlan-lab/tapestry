@@ -1,4 +1,4 @@
-# Trio phasing, crossover screening, and methylation
+# Trio phasing, crossover detection, and methylation
 
 - **Phasing.** WhatsHap pedMEC phases each chromosome from scratch. Before
   phasing, the workflow keeps PASS or `.` sites with called genotypes in all
@@ -36,3 +36,11 @@
   Allele-specific CpG annotations use the original joint calls. Region selection
   uses the cytosine coordinate and annotation includes the following G. BED
   intervals span both bases, and BigWigs span the cytosine and use a 0–1 scale.
+- **Inferred crossover report.** As soon as the paternal and maternal
+  `*.hap-map.tsv` files are ready, the workflow reads them and groups
+  blocks by chromosome, parental side, and the `child_phase_set` and
+  `parent_phase_set` columns. It collapses consecutive equal labels within each
+  group, including across unresolved gaps. For example, A–B–B becomes A–B.
+  `merged-hap-map.tsv` gives the outer bounds of these runs using zero-based,
+  half-open coordinates. `inferred-crossovers.tsv` reports the end of the left
+  run and start of the right run where the label changes.

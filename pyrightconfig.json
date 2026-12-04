@@ -13,6 +13,7 @@
         "src/expand_model_to_all_cpgs.py",
         "src/filter_model_beds.py",
         "src/generate_reference_cpgs.py",
+        "src/infer_trio_crossovers.py",
         "src/hap_map_pedigree.py",
         "src/normalize_joint_vcf.py",
         "src/phase_meth_to_founder_haps.py",

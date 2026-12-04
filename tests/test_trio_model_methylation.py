@@ -29,11 +29,12 @@ class TrioModelTests(unittest.TestCase):
                         pysam.tabix_compress(str(bed), str(bed) + '.gz')
                         pysam.tabix_index(str(bed) + '.gz', preset='bed')
                 for side, hap in [('paternal', 'A'), ('maternal', 'D')]:
-                    pl.DataFrame([('chr22', 0, 2, hap, 1., 5)] if resolved else [], schema={
+                    pl.DataFrame([('chr22', 0, 2, hap, 1., 5, '1', '2')] if resolved else [], schema={
                         'chrom': pl.String, 'start': pl.Int64, 'end': pl.Int64,
                         f'{side}_haplotype': pl.String, 'haplotype_concordance': pl.Float64,
-                        'num_het_SNVs_in_parent': pl.Int64}, orient='row').write_csv(
-                            root / f'{side}.hap-map.tsv', separator='\t')
+                        'num_het_SNVs_in_parent': pl.Int64,
+                        'child_phase_set': pl.String, 'parent_phase_set': pl.String,
+                    }, orient='row').write_csv(root / f'{side}.hap-map.tsv', separator='\t')
                     (root / f'K.bit-vector-sites-mismatches.{side}.bed').touch()
                 vcf = root / 'original.vcf'
                 # This low-quality variant would have been excluded from WhatsHap.

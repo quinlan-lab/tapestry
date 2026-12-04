@@ -330,11 +330,12 @@ def main():
     logger.info("Constructing hap map (hap-map blocks mapping kid haplotypes to parent haplotypes)...")
     df_hap_map_pat, df_hap_map_mat, df_mismatch_pat, df_mismatch_mat = get_hap_map(
         df_kid_dad, df_kid_mom, unresolved_spans=unresolved_spans,
+        include_phase_sets=True,
     )
     logger.info(f"Paternal hap map: {len(df_hap_map_pat)} blocks, Maternal hap map: {len(df_hap_map_mat)} blocks")
     logger.info(f"Paternal bitvector mismatches: {len(df_mismatch_pat)}, Maternal bitvector mismatches: {len(df_mismatch_mat)}")
 
-    # Preserve full precision and schema for downstream model methylation.
+    # Preserve full precision for downstream model methylation.
     df_hap_map_pat.write_csv(Path(args.output_dir) / 'paternal.hap-map.tsv', separator='\t')
     df_hap_map_mat.write_csv(Path(args.output_dir) / 'maternal.hap-map.tsv', separator='\t')
 
@@ -378,7 +379,8 @@ def main():
         df_meth_count_kid, df_meth_model_kid,
         df_meth_count_dad, df_meth_model_dad,
         df_meth_count_mom, df_meth_model_mom,
-        df_hap_map_pat, df_hap_map_mat,
+        df_hap_map_pat.drop('child_phase_set', 'parent_phase_set'),
+        df_hap_map_mat.drop('child_phase_set', 'parent_phase_set'),
     )
     logger.info(f"Phased methylation: {len(df_meth_phased)} rows")
 

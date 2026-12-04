@@ -296,6 +296,27 @@ def phasingTargets(chromosomeList, region) {
 }
 
 
+process INFER_TRIO_CROSSOVERS {
+    tag "${chrom}"
+    label 'trio_crossover_reporting'
+    publishDir "${publish_root}/per_chrom_hap_maps/${chrom}", mode: 'copy', overwrite: true
+
+    input:
+    tuple val(chrom), path(map_tables)
+    path reporter
+    val publish_root
+
+    output:
+    tuple val(chrom), path('merged-hap-map.tsv'), path('inferred-crossovers.tsv'),
+        emit: reports
+
+    script:
+    """
+    python3 "${reporter}" --paternal paternal.hap-map.tsv --maternal maternal.hap-map.tsv
+    """
+}
+
+
 workflow TRIO {
     take:
     inputs
@@ -352,6 +373,14 @@ workflow TRIO {
         distance_bp, publish_root.toString()
     )
 
+    hap_map_tables = MATCH_TRIO_BIT_VECTORS.out.parental_maps
+        .map { chrom, _beds, _mismatches, tables -> tuple(chrom, tables) }
+    INFER_TRIO_CROSSOVERS(
+        hap_map_tables,
+        file("${projectDir}/src/infer_trio_crossovers.py", checkIfExists: true),
+        publish_root.toString()
+    )
+
     CALL_TRIO_MODEL(
         PHASE_TRIO_CHROMOSOME.out.phased.map { chrom, vcf, index, _report -> tuple(chrom, vcf, index) }
             .join(channel.fromList(targets), failOnDuplicate: true, failOnMismatch: true),
@@ -369,7 +398,6 @@ workflow TRIO {
         file("${projectDir}/src/create_trio_igv_session.py", checkIfExists: true),
         shell_helpers, publish_root.toString()
     )
-
     emit:
     phased = PHASE_TRIO_CHROMOSOME.out.phased
     crossover_candidates = SCREEN_TRIO_CROSSOVERS.out.crossover_candidates
@@ -378,4 +406,5 @@ workflow TRIO {
     haplotagged = CALL_TRIO_MODEL.out.haplotagged
     allele_specific_cpgs = EXPAND_TRIO_MODEL.out.allele_specific_cpgs
     igv = CREATE_TRIO_IGV_SESSION.out.sessions
+    inferred_crossovers = INFER_TRIO_CROSSOVERS.out.reports
 }

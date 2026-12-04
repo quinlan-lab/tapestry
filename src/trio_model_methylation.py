@@ -68,11 +68,15 @@ def run(args):
                              chrom, start, end).rename({
                                  'chromosome': 'chrom', 'total_read_count': f'total_read_count_{role}',
                                  'methylation_level': f'methylation_level_{role}_model'}))
-    maps = [pl.read_csv(args.map_dir / f'{side}.hap-map.tsv', separator='\t', schema_overrides={
-                'chrom': pl.String, 'start': pl.Int64, 'end': pl.Int64,
-                f'{side}_haplotype': pl.String, 'haplotype_concordance': pl.Float64,
-                'num_het_SNVs_in_parent': pl.Int64})
-            for side in ('paternal', 'maternal')]
+    maps = []
+    for side in ('paternal', 'maternal'):
+        map_schema = {
+            'chrom': pl.String, 'start': pl.Int64, 'end': pl.Int64,
+            f'{side}_haplotype': pl.String, 'haplotype_concordance': pl.Float64,
+            'num_het_SNVs_in_parent': pl.Int64,
+        }
+        maps.append(pl.read_csv(args.map_dir / f'{side}.hap-map.tsv', separator='\t',
+                                columns=list(map_schema), schema_overrides=map_schema))
     phased = phase_meth_to_parent_haplotypes(None, models[0], None, models[1],
                                            None, models[2], *maps)
     unphased = combined[0]

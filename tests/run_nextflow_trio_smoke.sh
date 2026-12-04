@@ -146,6 +146,16 @@ EXPECTED
 fi
 
 hap_maps=results/per_chrom_hap_maps/chr22
+for side in paternal maternal; do
+    [[ "$(head -n 1 "$hap_maps/$side.hap-map.tsv" | cut -f 7,8)" == $'child_phase_set\tparent_phase_set' ]]
+    test ! -e "$hap_maps/$side.phase-set-map.tsv"
+done
+test -s "$hap_maps/merged-hap-map.tsv"
+awk -F '\t' '
+    $1 == "chr22" && $2 == 20959351 && $3 == 20961970 &&
+        $4 == "paternal" && $7 == "A" && $8 == "B" { found = 1 }
+    END { exit !found }
+' "$hap_maps/inferred-crossovers.tsv"
 paternal="$hap_maps/NA12879.hap-map-blocks.paternal.bed.gz"
 # Query the bases immediately outside the one-based inclusive isolated bracket.
 left="$(runtime tabix "$paternal" chr22:20959351-20959351 | cut -f 4 | cut -d, -f 1-2)"
@@ -184,7 +194,7 @@ if [[ -n "$container_image" ]]; then
 fi
 PYTHONPATH="$repo_root/src:$repo_root/src/util" runtime python3 "$repo_root/tests/check_trio_model_fixture.py" results "${checker_args[@]}"
 
-# The separate XML stage must cache along with the five scientific stages.
+# All stages, including crossover reporting, must cache.
 "$nextflow_bin" "${common[@]}" -resume
 awk -F '\t' '
     NR == 1 {
@@ -197,7 +207,8 @@ awk -F '\t' '
     }
     $status_column != "CACHED" { failed = 1 }
     $name_column ~ /:CREATE_TRIO_IGV_SESSION/ { sessions++ }
-    END { if (NR != 7 || sessions != 1 || failed) exit 1 }
+    $name_column ~ /:INFER_TRIO_CROSSOVERS/ { crossover_reports++ }
+    END { if (NR != 8 || sessions != 1 || crossover_reports != 1 || failed) exit 1 }
 ' .nextflow-reports/trace.tsv
 
 for cutoff in "${cutoffs[@]}"; do

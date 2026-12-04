@@ -43,7 +43,7 @@ def _assign_resolved_segments(df: pl.DataFrame, spans: list[UnresolvedSpan]) -> 
 def _build_hap_map(df, kid_allele_col, parent_allele_col,
                    phase_block_kid_id_col, phase_block_parent_id_col,
                    phase_block_kid_cols, phase_block_parent_cols,
-                   hap_labels, hap_col_name, unresolved_spans):
+                   hap_labels, hap_col_name, unresolved_spans, include_phase_sets):
     """
     Build hap-map for one parental comparison.
 
@@ -122,17 +122,23 @@ def _build_hap_map(df, kid_allele_col, parent_allele_col,
         end = min(row[phase_block_kid_cols[1]], row[phase_block_parent_cols[1]])
         if row["segment_end"] is not None:
             end = min(end, row["segment_end"])
-        records.append((row["chrom"], start, end, haplotype, concordance, n))
+        record = (row["chrom"], start, end, haplotype, concordance, n)
+        if include_phase_sets:
+            record += (row[phase_block_kid_id_col], row[phase_block_parent_id_col])
+        records.append(record)
 
         for i in np.flatnonzero(mismatch_mask):
             mismatches.append((row["chrom"], row["start_seq"][i], row["end_seq"][i],
                                row["REF_seq"][i], row["ALT_seq"][i]))
 
     coords = {"chrom": pl.String, "start": pl.Int64, "end": pl.Int64}
-    df_hap_map = pl.DataFrame(records, schema={
+    map_schema = {
         **coords, hap_col_name: pl.String,
         "haplotype_concordance": pl.Float64, "num_het_SNVs_in_parent": pl.Int64,
-    }, orient="row").sort(list(coords), maintain_order=True)
+    }
+    if include_phase_sets:
+        map_schema.update({"child_phase_set": pl.String, "parent_phase_set": pl.String})
+    df_hap_map = pl.DataFrame(records, schema=map_schema, orient="row").sort(list(coords), maintain_order=True)
     df_mismatch = pl.DataFrame(mismatches, schema={
         **coords, "REF": pl.String, "ALT": pl.String,
     }, orient="row").sort([*coords, "REF", "ALT"])
@@ -143,6 +149,7 @@ def _build_hap_map(df, kid_allele_col, parent_allele_col,
 def get_hap_map(
     df_kid_dad: pl.DataFrame, df_kid_mom: pl.DataFrame, *,
     unresolved_spans: dict[str, list[UnresolvedSpan]] | None = None,
+    include_phase_sets: bool = False,
 ):
     """
     Build the haplotype map by comparing bit vectors.
@@ -175,7 +182,7 @@ def get_hap_map(
         "phase_block_id_kid", "phase_block_id_dad",
         ["start_phase_block_kid", "end_phase_block_kid"],
         ["start_phase_block_dad", "end_phase_block_dad"],
-        ("A", "B"), "paternal_haplotype", unresolved_spans.get("father", []),
+        ("A", "B"), "paternal_haplotype", unresolved_spans.get("father", []), include_phase_sets,
     )
 
     df_mat, df_mismatch_mat = _build_hap_map(
@@ -183,7 +190,7 @@ def get_hap_map(
         "phase_block_id_kid", "phase_block_id_mom",
         ["start_phase_block_kid", "end_phase_block_kid"],
         ["start_phase_block_mom", "end_phase_block_mom"],
-        ("C", "D"), "maternal_haplotype", unresolved_spans.get("mother", []),
+        ("C", "D"), "maternal_haplotype", unresolved_spans.get("mother", []), include_phase_sets,
     )
 
     return df_pat, df_mat, df_mismatch_pat, df_mismatch_mat
