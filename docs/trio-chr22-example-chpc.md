@@ -50,6 +50,8 @@ apptainer exec --bind "$PWD:/work" --pwd /work "$HOME/containers/tapestry-dev.si
 You can also transfer the prepared `chr22.fa` and `chr22.fa.fai` into
 `trio_dev_data/input/`. [CHPC transfer options](https://chpc.utah.edu/documentation/data_services.php)
 
+## Run the chr22 example
+
 Both options below use the [trio runner](../trio_dev_data/scripts/run_chr22_chpc.sh)
 with `-profile apptainer,trio_example` from [nextflow.config](../nextflow.config).
 Start them from the checkout root after loading the modules above. The runner
@@ -57,7 +59,7 @@ takes the chosen run directory as its argument and puts `work/` and `results/`
 under it. For full chromosomes, use the
 [whole-autosome Slurm command](../README.md#run-the-trio-autosomes-on-chpc).
 
-## Option 1. Run directly on an interactive node
+### Option 1. Run directly on an interactive node
 
 From the checkout root on your CHPC interactive node, run the script in the
 foreground. Nextflow's local executor runs all tasks on that node through
@@ -69,7 +71,7 @@ run_dir="$PWD/trio_dev_data/output/nextflow-trio-chpc-interactive"
 trio_dev_data/scripts/run_chr22_chpc.sh "$run_dir"
 ```
 
-## Option 2. Submit one Slurm job on one node
+### Option 2. Submit one Slurm job on one node
 
 From the login node, use the same `ucgd-rw` whole-node submission as the main
 README. `sbatch` starts the runner in the batch run directory, and Nextflow
