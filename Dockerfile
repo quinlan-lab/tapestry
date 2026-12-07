@@ -28,7 +28,7 @@ RUN git clone --filter=blob:none \
         /build/gtg \
     && git -C /build/gtg checkout --detach "${GTG_COMMIT}"
 
-COPY containers/gtg.Cargo.lock /build/gtg/code/rust/Cargo.lock
+COPY container-build/gtg.Cargo.lock /build/gtg/code/rust/Cargo.lock
 
 RUN cargo build \
       --manifest-path /build/gtg/code/rust/Cargo.toml \

@@ -99,7 +99,7 @@ paths. Fixture-preparation scripts and their shared configuration live in
 - `src/filter_model_beds.py`, `src/generate_reference_cpgs.py`,
   `src/expand_model_to_all_cpgs.py`: generic model-only filtering and all-CpG
   publication.
-- `Dockerfile`, `requirements.txt`, `containers/gtg.Cargo.lock`: pinned
+- `Dockerfile`, `requirements.txt`, `container-build/gtg.Cargo.lock`: pinned
   shared runtime; do not update the `gtg` commit or Cargo lock independently.
 - `.github/workflows/ci.yml`, `requirements-ci.txt`, `pyrightconfig.json`: the
   small GitHub CI contract. It runs targeted static checks, builds the pinned
