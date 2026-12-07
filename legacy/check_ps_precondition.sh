@@ -6,7 +6,7 @@
 #
 # Each SNV is assigned to its phase block by the per-sample PS (phase-set)
 # FORMAT tag, which must equal phase_block_id in the WhatsHap blocks TSV. This
-# driver runs src/util/check_ps_matches_blocks.py for the kid, dad, and mom
+# driver runs legacy/src/util/check_ps_matches_blocks.py for the kid, dad, and mom
 # against the same pedmec-phased VCF + blocks TSVs that phase_meth_to_parent_haps.sh
 # consumes. If any sample fails, the fix would silently fall back to span-based
 # assignment, so do NOT trust regenerated output until all three pass.
@@ -60,7 +60,7 @@ log_info "Verifying PS precondition for trio: ${kid_id}, ${dad_id}, ${mom_id}"
 failed=0
 for uid in "$kid_id" "$dad_id" "$mom_id"; do
     log_info "=== ${uid} ==="
-    PYTHONPATH=src:src/util .venv/bin/python src/util/check_ps_matches_blocks.py \
+    PYTHONPATH=src:src/util .venv/bin/python legacy/src/util/check_ps_matches_blocks.py \
         --vcf "$vcf_pedmec_phased" \
         --blocks_tsv "$(blocks_tsv "$uid")" \
         --sample "$uid" || failed=1

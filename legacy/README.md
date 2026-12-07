@@ -69,6 +69,9 @@ Nextflow workflows or their Python dependencies:
 | `write_all_cpgs_in_reference.py` | Pedigree reference generation uses `src/generate_reference_cpgs.py`; trio publication generates CpGs in `src/trio_model_methylation.py`. |
 | `util/get_id_to_paths.py`, `util/get_palladium_prefixes.py` | Historical CEPH/Palladium sample lookup used by archived wrappers. |
 | `util/inspect_hifi_kinetics.py`, `util/print_fraction_cpg_sites.py` | Site-specific BAM inspection and log summaries. |
+| `util/check_hap_map_blocks.py`, `util/check_ps_matches_blocks.py` | Haplotype-map and WhatsHap phase-set diagnostics. |
+| `util/compress-index-vcf` | Compresses and indexes the sorted inheritance VCF for the archived pedigree wrapper. |
+| `util/write_deduced_haplotype_markers_vcf.py` | Exports a standalone marker VCF from inheritance marker tables. |
 | `*.ipynb`, `images/` | Historical exploratory notebooks and their local figures. |
 
 Run archived shell wrappers from the repository root. For the relocated Python
@@ -105,7 +108,7 @@ The redundant site-specific markers-VCF shell wrapper was removed. Its Python
 utility remains available with explicit inputs and output location:
 
 ```bash
-PYTHONPATH=src:src/util .venv/bin/python src/util/write_deduced_haplotype_markers_vcf.py \
+PYTHONPATH=src:src/util .venv/bin/python legacy/src/util/write_deduced_haplotype_markers_vcf.py \
   --markers /path/to/family.markers.sorted.txt \
   --sample NA12879 \
   --out-dir /path/to/igv-tracks

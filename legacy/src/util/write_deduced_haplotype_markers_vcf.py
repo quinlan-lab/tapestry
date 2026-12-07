@@ -38,7 +38,7 @@ the markers file unless --out-dir is given.
 
 Usage:
     PYTHONPATH=src:src/util .venv/bin/python \\
-        src/util/write_deduced_haplotype_markers_vcf.py \\
+        legacy/src/util/write_deduced_haplotype_markers_vcf.py \\
         --markers CEPH1463.GRCh38.markers.sorted.txt \\
         --sample  NA12879
 

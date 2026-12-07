@@ -88,7 +88,7 @@ phase public-mask "$out/public-mask-input.vcf.gz"
 phase four-snp-mask "$out/four-snp-mask-input.vcf.gz"
 phase depth18 "$out/depth18-input.vcf.gz"
 
-"$python" src/filter_whatshap_crossovers_by_reads.py \
+"$python" "$scripts/filter_whatshap_crossovers_by_reads.py" \
     --crossovers "$out/quality/crossovers.tsv" --phased-vcf "$out/quality/phased.vcf.gz" \
     --ped "$ped" --bam "$kid_id" "${bams[0]}" --bam "$dad_id" "${bams[1]}" --bam "$mom_id" "${bams[2]}" \
     --output-dir "$out/quality/read-evidence"

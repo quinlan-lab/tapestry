@@ -34,7 +34,7 @@ echo "gtg-concordance launched"
 
 # sort and compress and index vcf 
 bcftools sort ${prefix}.pass.vcf -o ${prefix}.pass.sorted.vcf
-src/util/compress-index-vcf --name ${prefix}.pass.sorted
+legacy/src/util/compress-index-vcf --name "${prefix}.pass.sorted"
 
 # sort and compress markers 
 (head -n 1 ${prefix}.markers.txt \

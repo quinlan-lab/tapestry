@@ -7,7 +7,7 @@ assigns each SNV to exactly one phase set, so no two output rows can describe
 the same interval. This script enforces that invariant on the actual output
 BEDs after a (regression) run on CHPC:
 
-    PYTHONPATH=src:src/util .venv/bin/python src/util/check_hap_map_blocks.py \\
+    PYTHONPATH=src:src/util .venv/bin/python legacy/src/util/check_hap_map_blocks.py \\
         <out>/NA12878.hap-map-blocks.paternal.bed.gz \\
         <out>/NA12878.hap-map-blocks.maternal.bed.gz
 

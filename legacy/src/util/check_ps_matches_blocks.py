@@ -11,7 +11,7 @@ overlap. That is only sound if, for the production VCF:
 This script checks both for one sample. Run it on CHPC against the real
 pedmec-phasing output BEFORE trusting the fix / before the regression run:
 
-    PYTHONPATH=src:src/util .venv/bin/python src/util/check_ps_matches_blocks.py \\
+    PYTHONPATH=src:src/util .venv/bin/python legacy/src/util/check_ps_matches_blocks.py \\
         --vcf  <pedmec-phasing>/CEPH-1463.joint.GRCh38.deepvariant.glnexus.phased.vcf.gz \\
         --blocks_tsv <pedmec-phasing>/...phased.NA12878.blocks.tsv \\
         --sample NA12878
