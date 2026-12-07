@@ -208,6 +208,12 @@ disagree. Only SNVs used in the bit-vector comparison appear.
 The feature name shows the classification and the REF-to-ALT change. The same
 BED supplies the mismatch locations for CpG proximity annotations.
 
+Open `<outdir>/visualizations/haplotype-ancestry/index.html` in a browser.
+Select a sample and click an inheritance block to trace its founder haplotype
+and compare methylation across the two haplotypes. Open **Transmission QC**
+to compare methylation between parents and children selected for processing.
+[Explore ancestry and transmission QC](docs/pedigree-ancestry-and-transmission-qc.md).
+
 <details>
 <summary><strong>IGV example of founder-phased methylation</strong></summary>
 
@@ -219,14 +225,6 @@ inheritance-backed phasing disagree.
 ![IGV view of paternal and maternal methylation, haplotagged reads, phasing mismatches, and founder haplotype blocks on chr1](images/tapestry.pedigree.png)
 
 </details>
-
-<br>
-
-Open `<outdir>/visualizations/haplotype-ancestry/index.html` in a browser.
-Select a sample and click an inheritance block to trace its founder haplotype
-and compare methylation across the two haplotypes. Open **Transmission QC**
-to compare methylation between parents and children selected for processing.
-[Explore ancestry and transmission QC](docs/pedigree-ancestry-and-transmission-qc.md).
 
 ## Further reading
 
