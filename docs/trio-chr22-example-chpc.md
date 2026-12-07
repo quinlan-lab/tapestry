@@ -57,7 +57,7 @@ with `-profile apptainer,trio_example` from [nextflow.config](../nextflow.config
 Start them from the checkout root after loading the modules above. The runner
 takes the chosen run directory as its argument and puts `work/` and `results/`
 under it. For full chromosomes, use the
-[whole-autosome Slurm command](../README.md#run-the-trio-autosomes-on-chpc).
+[whole-autosome Slurm command](trio-autosomes-hpc.md).
 
 ### Option 1. Run directly on an interactive node
 

@@ -8,6 +8,8 @@ setup, and workflow inputs.
 - [Trio output column definitions](trio-output-columns.md)
 - [Trio phasing, crossover screening, and methylation](trio-phasing-and-crossovers.md)
 - Run the checked-in chr22 example [locally with Docker](trio-chr22-example-local.md) or [on CHPC with Apptainer and Slurm](trio-chr22-example-chpc.md).
+- [Run all of chr22 on an HPC interactive node](trio-full-chr22-hpc.md)
+- [Run the trio autosomes on HPC](trio-autosomes-hpc.md)
 
 ## Pedigree workflow
 
@@ -15,6 +17,7 @@ setup, and workflow inputs.
 - [Pedigree output column definitions](pedigree-output-columns.md)
 - [Pedigree validation, inheritance phasing, and methylation](pedigree-phasing-and-methylation.md)
 - [Explore ancestry and transmission QC](pedigree-ancestry-and-transmission-qc.md)
+- [Run the pedigree autosomes on HPC](pedigree-autosomes-hpc.md)
 
 ## Additional documentation
 

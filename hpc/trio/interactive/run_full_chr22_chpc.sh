@@ -4,6 +4,7 @@ set -euo pipefail
 usage() {
     echo "Usage: $0"
     echo "Loads the CHPC modules and launches in the background under the shared Tapestry directory."
+    echo "Set TAPESTRY_REFERENCE_FASTA to override the shared indexed GRCh38 FASTA."
 }
 
 if [[ $# -eq 1 && ( $1 == -h || $1 == --help ) ]]; then
@@ -28,19 +29,22 @@ for tool in nextflow apptainer; do
 done
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-repo="$(cd "$script_dir/../.." && pwd -P)"
-source "$script_dir/trio_dev_data_config.sh"
+repo="$(cd "$script_dir/../../.." && pwd -P)"
+source "$repo/src/util/logging.sh"
+source "$repo/src/util/trio_ped.sh"
 
-fixture="$repo/trio_dev_data/input"
+ped="$script_dir/../ceph1463.ped"
+read_trio_ids "$ped"
 sif="$HOME/containers/tapestry-dev.sif"
 palladium=/scratch/ucgd/lustre-labs/quinlan/data-shared/datasets/Palladium
+reference_fasta="${TAPESTRY_REFERENCE_FASTA:-/scratch/ucgd/lustre-labs/quinlan/data-shared/constraint-tools/reference/grch38/hg38.analysisSet.fa}"
 joint_vcf="${TAPESTRY_SOURCE_VCF:-$palladium/deepvariant/CEPH-1463.joint.GRCh38.deepvariant.glnexus.phased.vcf.gz}"
 bam_dir="${TAPESTRY_SOURCE_BAM_DIR:-$palladium/hifi-bams/GRCh38}"
-child_bam="$bam_dir/$DEV_KID_ID.GRCh38.haplotagged.bam"
-father_bam="$bam_dir/$DEV_DAD_ID.GRCh38.haplotagged.bam"
-mother_bam="$bam_dir/$DEV_MOM_ID.GRCh38.haplotagged.bam"
+child_bam="$bam_dir/$kid_id.GRCh38.haplotagged.bam"
+father_bam="$bam_dir/$dad_id.GRCh38.haplotagged.bam"
+mother_bam="$bam_dir/$mom_id.GRCh38.haplotagged.bam"
 
-for required in "$sif" "$fixture/trio.ped" "$fixture/chr22.fa" "$fixture/chr22.fa.fai" \
+for required in "$sif" "$reference_fasta" "$reference_fasta.fai" \
     "$joint_vcf" "$child_bam" "$father_bam" "$mother_bam"; do
     [[ -r "$required" && -s "$required" ]] || { echo "Missing or unreadable: $required" >&2; exit 1; }
 done
@@ -52,9 +56,9 @@ log="$PWD/launch.log"
 
 nohup nextflow run "$repo" -entry trio -profile apptainer,trio_genomewide \
     --container "$sif" \
-    --ped "$fixture/trio.ped" \
+    --ped "$ped" \
     --joint-vcf "$joint_vcf" \
-    --reference-fasta "$fixture/chr22.fa" \
+    --reference-fasta "$reference_fasta" \
     --child-bam "$child_bam" \
     --father-bam "$father_bam" \
     --mother-bam "$mother_bam" \

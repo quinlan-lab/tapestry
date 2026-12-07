@@ -21,17 +21,15 @@ where you run Nextflow.
 | Where you run | Nextflow options |
 |---|---|
 | Local machine with Docker | `-profile docker` |
-| CHPC interactive node | `-profile apptainer --container /path/to/tapestry.sif` |
-| [CHPC whole-autosome trio run on one Slurm node](#run-the-trio-autosomes-on-chpc) | `-profile apptainer,trio_genomewide --container /path/to/tapestry.sif` |
-| [CHPC whole-autosome pedigree run on one Slurm node](#run-the-pedigree-autosomes-on-chpc) | `-profile apptainer,pedigree_genomewide --container /path/to/tapestry.sif` |
+| HPC interactive node | `-profile apptainer --container /path/to/tapestry.sif` |
+| HPC whole-autosome trio run on one Slurm node | `-profile apptainer,trio_genomewide --container /path/to/tapestry.sif` |
+| HPC whole-autosome pedigree run on one Slurm node | `-profile apptainer,pedigree_genomewide --container /path/to/tapestry.sif` |
 
 For the one-node batch runs, `sbatch` allocates the node. Nextflow then runs
 tasks locally on that node with Apptainer.
 
 The Docker and Apptainer profiles default to the published image. Use
-`--container` to select an image tag, digest, or local image. For CHPC module
-setup and Slurm account and partition settings, see the
-[CHPC chr22 walkthrough](docs/trio-chr22-example-chpc.md).
+`--container` to select an image tag, digest, or local image.
 
 ## Trio workflow
 
@@ -44,7 +42,7 @@ alignment and BAM processing. Keep `.bai`/`.csi` BAM indexes,
 `.tbi`/`.csi` VCF indexes, and the reference `.fai` beside their files; a BGZF
 FASTA also needs its `.gzi`.
 
-Local Docker example. On CHPC, use the options under [Choose a runtime profile](#choose-a-runtime-profile).
+Local Docker example. On an HPC cluster, use the options under [Choose a runtime profile](#choose-a-runtime-profile).
 
 ```bash
 nextflow run . -entry trio -profile docker \
@@ -84,50 +82,9 @@ Outputs are chromosome-specific under `--outdir`:
 
 - [Trio output column definitions](docs/trio-output-columns.md)
 - [Trio phasing, crossover screening, and methylation](docs/trio-phasing-and-crossovers.md)
-- Run the checked-in chr22 example [locally with Docker](docs/trio-chr22-example-local.md) or [on CHPC with Apptainer and Slurm](docs/trio-chr22-example-chpc.md).
-
-### Run the trio autosomes on CHPC
-
-Use the full indexed GRCh38 reference and the trio's genome-wide joint VCF and
-BAMs. From the Tapestry checkout on a Redwood submission host, use
-`mychpc batch` to find your Slurm account, partition and QoS. The example
-submits one job to the `ucgd-rw` owner CPU partition, with at least 32 CPUs
-and the node's full memory. Nextflow runs the chromosome tasks concurrently
-on that one node. The three-day wall time is a starting request. Use a shared
-PE project or scratch directory for work files and published outputs.
-[Redwood user guide](https://www.chpc.utah.edu/documentation/guides/redwood.php)
-
-```bash
-module load nextflow/24.10 apptainer
-
-repo="$PWD"
-run_dir=/path/to/shared/pe-storage/trio-autosomes
-mkdir -p "$run_dir"
-autosomes=$(printf 'chr%s,' {1..22})
-
-printf -v launch_command '%q ' nextflow run "$repo" \
-  -entry trio -profile apptainer,trio_genomewide \
-  --container "$HOME/containers/tapestry-dev.sif" \
-  --ped /path/to/trio.ped \
-  --joint-vcf /path/to/joint.vcf.gz \
-  --reference-fasta /path/to/GRCh38.fa \
-  --child-bam /path/to/child.bam \
-  --father-bam /path/to/father.bam \
-  --mother-bam /path/to/mother.bam \
-  --chromosomes "${autosomes%,}" \
-  --outdir "$run_dir/results" \
-  -work-dir "$run_dir/work" \
-  -resume
-
-sbatch --partition=ucgd-rw --account=ucgd-rw --qos=ucgd-rw \
-  --job-name=tapestry-trio --nodes=1 --ntasks=1 --cpus-per-task=32 \
-  --mem=0 --time=3-00:00:00 --chdir="$run_dir" \
-  --output="$run_dir/slurm-%j.log" --wrap="$launch_command"
-```
-
-Add `--test-only` to `sbatch` to have Slurm validate the request without
-submitting it. The trio task requests are starting estimates. Use
-`.nextflow-reports/trace.tsv` to check memory and elapsed time.
+- Run the checked-in chr22 example [locally with Docker](docs/trio-chr22-example-local.md) or [on HPC with Apptainer and Slurm](docs/trio-chr22-example-chpc.md).
+- <a name="run-all-of-chr22-on-an-hpc-interactive-node"></a><a name="run-all-of-chr22-on-a-chpc-interactive-node"></a>[Run all of chr22 on an HPC interactive node](docs/trio-full-chr22-hpc.md)
+- <a name="run-the-trio-autosomes-on-hpc"></a><a name="run-the-trio-autosomes-on-chpc"></a>[Run the trio autosomes on HPC](docs/trio-autosomes-hpc.md)
 
 ### View in IGV
 
@@ -162,7 +119,7 @@ After the workflow finishes:
 2. On your laptop, tunnel to **the host running the server**:
 
    ```bash
-   ssh -N -L 127.0.0.1:8000:127.0.0.1:8000 USER@CHPC_HOST
+   ssh -N -L 127.0.0.1:8000:127.0.0.1:8000 USER@HPC_HOST
    ```
 
    For a compute node, add `-J USER@LOGIN_HOST` and target `USER@COMPUTE_HOST`.
@@ -202,7 +159,7 @@ and a **GRCh38** FASTA with its `.fai`.
 
 [PacBio HiFi human WGS WDL](https://github.com/PacificBiosciences/HiFi-human-WGS-WDL)
 
-Local Docker example. On CHPC, use the options under [Choose a runtime profile](#choose-a-runtime-profile).
+Local Docker example. On an HPC cluster, use the options under [Choose a runtime profile](#choose-a-runtime-profile).
 
 ```bash
 nextflow run . -entry pedigree -profile docker \
@@ -240,15 +197,7 @@ Outputs are organized under `--outdir`:
 
 - [Pedigree output column definitions](docs/pedigree-output-columns.md)
 - [Pedigree validation, inheritance phasing, and methylation](docs/pedigree-phasing-and-methylation.md)
-
-### Run the pedigree autosomes on CHPC
-
-Use the same [single-node submission pattern](#run-the-trio-autosomes-on-chpc)
-and put the pedigree command in `launch_command` with `-profile apptainer,pedigree_genomewide`
-and `--container "$HOME/containers/tapestry-dev.sif"`. Omit `--regions` to
-run all 22 autosomes. The profile requests 64 GB for `gtg` inheritance and
-48 GB for all-CpG expansion, based on the effective settings from Brent's run.
-[Brent Pedersen's CHPC run notes](https://gist.github.com/brentp/e5d08d13c23aed4064b54dec9154a2a4)
+- <a name="run-the-pedigree-autosomes-on-hpc"></a><a name="run-the-pedigree-autosomes-on-chpc"></a>[Run the pedigree autosomes on HPC](docs/pedigree-autosomes-hpc.md)
 
 ### Visualization
 
@@ -271,12 +220,13 @@ inheritance-backed phasing disagree.
 
 </details>
 
+<br>
+
 Open `<outdir>/visualizations/haplotype-ancestry/index.html` in a browser.
 Select a sample and click an inheritance block to trace its founder haplotype
 and compare methylation across the two haplotypes. Open **Transmission QC**
 to compare methylation between parents and children selected for processing.
-
-[Explore ancestry and transmission QC](docs/pedigree-ancestry-and-transmission-qc.md)
+[Explore ancestry and transmission QC](docs/pedigree-ancestry-and-transmission-qc.md).
 
 ## Further reading
 
