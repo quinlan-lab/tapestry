@@ -236,6 +236,4 @@ inheritance-backed phasing disagree.
 - [Supporting documentation](docs/README.md)
 - [Wiki](wiki/): scientific walkthroughs.
 - [Analysis index](analysis/README.md): reproducible experiments and figures.
-- [Roadmap](ROADMAP.md) and [completed work](completed.md): release gates,
-  decisions, and verification evidence.
 - [Developer tests](tests/README.md): container and workflow regression checks.

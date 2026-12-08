@@ -17,9 +17,7 @@ by the archived wrappers. The current development fixture has its own pedigree
 at `trio_dev_data/input/trio.ped`.
 
 Both Nextflow paths currently process **model methylation only**. The archived
-pipelines also called and processed count methylation, so they are not exact
-end-to-end equivalents. Keep the archive for that behavior and the real-data
-parity work tracked in [ROADMAP.md](../ROADMAP.md).
+pipelines also called and processed count methylation.
 
 ### Trio wrappers
 
@@ -439,10 +437,6 @@ directory. Start it on CHPC with
 `.venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/pedigree-data`,
 then forward port 8000 with `ssh -L 8000:localhost:8000 <host>` and load the
 track URLs in IGV.
-
-## Remaining work
-
-See [ROADMAP.md](../ROADMAP.md) for current release gates and planned work.
 
 ## Resources
 
