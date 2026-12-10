@@ -50,7 +50,7 @@ repository uses, not of other projects installed in the previous environment.
 
 | Developer dependency | Repository use |
 |---|---|
-| aiohttp | `src/serve_data_for_igv.py` |
+| aiohttp | `serve-igv` and its local tests |
 | CairoSVG | SVG-to-PDF conversion in `manuscript/fig1.py`; missing from the old requirements file |
 | memory-profiler | Legacy all-CpG scripts and shell profiling commands |
 | openpyxl | Excel inputs read through pandas in `legacy/src/util/get_id_to_paths.py` |

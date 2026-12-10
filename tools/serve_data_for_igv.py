@@ -20,7 +20,7 @@ paths resolve under DIR. Tunnel from your laptop
 with `ssh -L PORT:localhost:PORT <host>`.
 
 Usage:
-    .venv/bin/python src/serve_data_for_igv.py --data-dir DIR [--port PORT]
+    serve-igv --data-dir DIR [--port PORT]
 """
 
 import argparse
@@ -119,7 +119,7 @@ async def handle(request):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Serve genomic data files for IGV to consume")
+    parser = argparse.ArgumentParser(prog="serve-igv", description="Serve genomic data files for IGV to consume")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--data-dir", required=True, help="Directory to serve as the HTTP root")
     args = parser.parse_args()

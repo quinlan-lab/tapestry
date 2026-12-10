@@ -103,12 +103,12 @@ tail -f "$run_dir/slurm-JOB_ID.log"
 
 The completed run writes `results/igv/chr22/trio.xml` under the chosen run directory.
 Follow [View in IGV](../README.md#view-in-igv) for the server and SSH tunnel.
-From the same checkout on CHPC, use a `.venv` with `requirements-dev.txt`
-installed so the server has `aiohttp`. If you open a new shell, set `run_dir`
-to the same directory you used to launch the workflow:
+Install `serve-igv` on CHPC with `uv tool install ./tools` from the repository
+root. If you open a new shell, set `run_dir` to the same directory you used to
+launch the workflow.
 
 ```bash
-.venv/bin/python src/serve_data_for_igv.py \
+serve-igv \
   --data-dir "$run_dir/results"
 ```
 

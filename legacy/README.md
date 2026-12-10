@@ -413,12 +413,13 @@ For current **Nextflow** trio outputs (`per_chrom_*`), use the
 [session generator and full CHPC run instructions](../README.md#view-a-full-chpc-trio-run-in-igv).
 The paths below apply to the archived shell workflow.
 
-Start the range server on the CHPC host that will be the SSH tunnel endpoint.
+Install `serve-igv` and start it on the CHPC host that will be the SSH tunnel
+endpoint. [Server installation](../README.md#view-in-igv)
 Give it the run's results directory containing `pedmec-phasing/` and
 `dna-methylation/`:
 
 ```bash
-.venv/bin/python src/serve_data_for_igv.py --data-dir /absolute/path/to/chr22-run/output
+serve-igv --data-dir /absolute/path/to/chr22-run/output
 ```
 
 On your Mac, forward port 8000 to that same host:
@@ -434,7 +435,7 @@ session generator supports the Nextflow output layout only.
 
 For remote pedigree data, the range server can still serve an explicit
 directory. Start it on CHPC with
-`.venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/pedigree-data`,
+`serve-igv --data-dir /path/to/pedigree-data`,
 then forward port 8000 with `ssh -L 8000:localhost:8000 <host>` and load the
 track URLs in IGV.
 

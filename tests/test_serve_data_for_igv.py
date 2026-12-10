@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 if importlib.util.find_spec('aiohttp') is not None:
-    from serve_data_for_igv import main, session_urls
+    from tools.serve_data_for_igv import main, session_urls
 
 
 @unittest.skipUnless(importlib.util.find_spec('aiohttp'), 'Optional IGV server needs requirements-dev.txt')
@@ -33,8 +33,8 @@ class IgvServerTests(unittest.TestCase):
             (Path(tmp) / 'igv/chr22').mkdir(parents=True)
             (Path(tmp) / 'igv/chr22/trio.xml').touch()
             output = io.StringIO()
-            with patch.object(sys, 'argv', ['serve_data_for_igv.py', '--data-dir', tmp, '--port', '9123']), \
-                    patch('serve_data_for_igv.web.run_app') as run_app, redirect_stdout(output):
+            with patch.object(sys, 'argv', ['serve-igv', '--data-dir', tmp, '--port', '9123']), \
+                    patch('tools.serve_data_for_igv.web.run_app') as run_app, redirect_stdout(output):
                 main()
             self.assertIn('File > Load from URL', output.getvalue())
             self.assertIn('http://127.0.0.1:9123/igv/chr22/trio.xml', output.getvalue())

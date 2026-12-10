@@ -110,10 +110,17 @@ removes the CpG on that haplotype, CpG methylation there is inapplicable.
 
 After the workflow finishes:
 
-1. From the repository root on a host with access to the results, start the server:
+1. On the host that can access the results, install the command once from the repository root.
 
    ```bash
-   .venv/bin/python src/serve_data_for_igv.py --data-dir /path/to/trio-results
+   uv tool install ./tools
+   ```
+
+   If uv reports that its tool directory is missing from `PATH`, run
+   `uv tool update-shell` and open a new shell. Then start the server.
+
+   ```bash
+   serve-igv --data-dir /path/to/trio-results
    ```
 
 2. On your laptop, tunnel to **the host running the server**:

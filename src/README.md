@@ -13,7 +13,7 @@ dependencies, resources, and publication.
 | Pedigree phasing and publication | `phase_meth_to_founder_haps.py`, `generate_reference_cpgs.py`, `expand_model_to_all_cpgs.py` |
 | Pedigree summaries and provenance | `capture_versions.py`, `summarize_haplotype_methylation.py`, `summarize_transmission_methylation.py`, `write_results_manifest.py` |
 | Pedigree visualization | `build_interactive_pedigree.py`, `plot_static_pedigree.py`, `plot_transmission_qc.py` |
-| IGV access | `trio_model_methylation.py` writes allele-specific CpG tracks; the Nextflow `CREATE_TRIO_IGV_SESSION` stage uses `create_trio_igv_session.py` to build XML sessions; `serve_data_for_igv.py` serves data over HTTP and prints session URLs for local or SSH-tunneled access |
+| IGV outputs | `trio_model_methylation.py` writes allele-specific CpG tracks and `create_trio_igv_session.py` builds XML sessions. Use [`serve-igv`](../README.md#view-in-igv) to open the published results in IGV. |
 | Pedigree implementation modules | `phasing_pedigree.py`, `hap_map_pedigree.py` |
 | Utilities used by both workflows | `get_meth_hap1_hap2.py` and shared helpers in `util/` |
 
