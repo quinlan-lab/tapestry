@@ -3,6 +3,8 @@
 .claude/settings.local.json
 .claude/worktrees/
 __pycache__
+/tools/build/
+/tools/*.egg-info/
 .nextflow*
 .nextflow-reports/
 work/
