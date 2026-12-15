@@ -4,6 +4,9 @@ Copy the text inside each block into the corresponding slide’s speaker notes.
 The links use full URLs so they travel with the notes. The Tapestry links fixed
 to commit `3d5894a` will resolve on GitHub once that commit is pushed.
 
+The [current read audit](../audit_whatshap_crossovers_by_reads.py) is linked in slides 9 and 12.
+The [original source directory](https://github.com/quinlan-lab/tapestry/tree/3d5894a68d5a7c2eb406065bcf19392997ec03b9/src) preserves the version used for the slides.
+
 ## November deck
 
 [Discovering crossovers for methylation phasing in trios](https://docs.google.com/presentation/d/1DNbL8Fv1w71YkX4RbH7z1vQOdtUXww-2XkzPDmkIMVo/edit)
@@ -42,7 +45,7 @@ https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997e
 Three of the four quality-filtered switches fell near chr22:20.50 Mb. At position 20,503,731, overlapping alignments assigned conflicting bases to 15 of 23 child read names, 40 of 74 father read names and 47 of 86 mother read names with usable evidence. The audit counts evidence by read name and requires mapping and base qualities of at least 20. These conflicts make the marker unreliable for locating a crossover.
 
 Read audit
-https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997ec03b9/src/filter_whatshap_crossovers_by_reads.py#L110-L159
+https://github.com/quinlan-lab/tapestry/blob/HEAD/analysis/crossover_experiments/audit_whatshap_crossovers_by_reads.py
 ```
 
 ### Slide 10 · Four-SNP masking experiment
@@ -76,7 +79,7 @@ For chr22:20,959,352–20,961,970, the father had 17 G–A and 17 A–G primary 
 The broad candidate in the inheritance review notes spans 20,955,482–20,983,035 and overlaps the WhatsHap bracket. The assembly for that review interval is unverified. The checked-in GRCh38 inheritance map places the paternal E-to-G transition at 20,982,976–20,983,035, with its left marker 21,006 bp beyond the right WhatsHap marker. The maternal label stays I. The pedigree comparison supports a paternal change in the same neighborhood.
 
 Read audit and pedigree comparison
-https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997ec03b9/src/filter_whatshap_crossovers_by_reads.py
+https://github.com/quinlan-lab/tapestry/blob/HEAD/analysis/crossover_experiments/audit_whatshap_crossovers_by_reads.py
 https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997ec03b9/trio_dev_data/input/pedigree/CEPH1463.GRCh38.iht.sorted.txt
 https://docs.google.com/document/d/1HGBhjqk4cqZaWIkh0GeAaBC_fcZYWRRnYO5cjiifKEY/edit
 ```

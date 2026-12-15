@@ -11,10 +11,10 @@ import unittest
 import pysam
 
 ROOT = Path(__file__).resolve().parents[1]
-FILTER_SCRIPT = ROOT / 'analysis/crossover_experiments/filter_whatshap_crossovers_by_reads.py'
+AUDIT_SCRIPT = ROOT / 'analysis/crossover_experiments/audit_whatshap_crossovers_by_reads.py'
 sys.path.insert(0, str(ROOT / 'src'))
-sys.path.insert(0, str(FILTER_SCRIPT.parent))
-from filter_whatshap_crossovers_by_reads import (
+sys.path.insert(0, str(AUDIT_SCRIPT.parent))
+from audit_whatshap_crossovers_by_reads import (
     REQUIRED, OUTPUTS, Settings, alignment_status, classify, evidence, families, predicted, run,
 )
 
@@ -191,7 +191,7 @@ class InputAndCLITests(unittest.TestCase):
             root = Path(temp)
             calls, vcf, ped, mappings = fixture(root, 2)
             output = root / 'results'
-            command = [sys.executable, str(FILTER_SCRIPT),
+            command = [sys.executable, str(AUDIT_SCRIPT),
                        '--crossovers', str(calls), '--phased-vcf', str(vcf), '--ped', str(ped),
                        '--output-dir', str(output), '--min-anchor-reads', '3']
             for sample, path in mappings.items():
