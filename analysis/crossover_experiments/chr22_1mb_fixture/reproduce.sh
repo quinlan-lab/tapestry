@@ -1,7 +1,7 @@
 #!/bin/bash
 # Reproduce the chr22 slide-deck experiments from the checked-in trio fixture.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 usage() {
     echo "Usage: $0 UCSC_GENOMIC_SUPER_DUPS.txt.gz ENCODE_HG38_BLACKLIST.bed.gz [OUTPUT_DIR]"
@@ -75,7 +75,7 @@ phase() {
     log_info "Phasing $name ($DEV_REGION)"
     "$whatshap" "${args[@]}" > "$dest/phase.log" 2>&1
     bcftools index -t "$dest/phased.vcf.gz"
-    "$python" "$scripts/summarize.py" "$dest" "$out/segdup.bed" "$out/blacklist.bed"
+    "$python" "$scripts/chr22_1mb_fixture/summarize.py" "$dest" "$out/segdup.bed" "$out/blacklist.bed"
 }
 
 for branch in public-mask four-snp-mask depth18; do

@@ -25,7 +25,7 @@
   Each consecutive gap is 20 bp, so both parental assignments are unresolved
   across positions 100–170, inclusive.
 
-  [chr22 crossover experiment](../analysis/crossover_experiments/README.md)
+  [chr22 crossover experiment](../analysis/crossover_experiments/chr22_1mb_fixture/README.md)
 - **Haplotagging and methylation calling.** The workflow removes existing BAM
   `HP` and `PS` tags, then uses WhatsHap to assign new tags from the phased
   variants. It preserves the `MM` and `ML` tags that pb-CpG-tools uses to call

@@ -33,5 +33,5 @@ Use the same pinned runtime when comparing phasing results. WhatsHap selects
 different reads in the Linux/Python 3.11 image and the original macOS/Python
 3.13 host fixture: two versus three raw crossover rows. Both retain the isolated
 paternal switch at 20,959,352–20,961,970. Tests keep strict expectations for each
-runtime. See the [crossover experiments](../analysis/crossover_experiments/README.md)
+runtime. See the [crossover experiments](../analysis/crossover_experiments/chr22_1mb_fixture/README.md)
 and [trio methylation analysis](../analysis/nextflow-trio-model/README.md).

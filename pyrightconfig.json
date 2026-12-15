@@ -31,7 +31,7 @@
         "src/report_whatshap_crossovers.py",
         "src/util/phase_sets.py",
         "analysis/crossover_experiments/filter_whatshap_crossovers_by_reads.py",
-        "analysis/crossover_experiments/summarize.py",
+        "analysis/crossover_experiments/chr22_1mb_fixture/summarize.py",
         "analysis/nextflow-trio-model/summarize.py"
     ]
 }

@@ -14,7 +14,7 @@ to commit `3d5894a` will resolve on GitHub once that commit is pushed.
 We ran pedigree-aware WhatsHap 2.8 on GRCh38 chr22:20,500,000–21,500,000 for child NA12879, father NA12877 and mother NA12878. The baseline used 5,995 VCF records and yielded 39 candidate transmission switches, 17 paternal and 22 maternal. A report row that switches both parents counts as two events.
 
 Phasing command and reproduction results
-https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997ec03b9/analysis/crossover_experiments/reproduce.sh#L61-L89
+analysis/crossover_experiments/chr22_1mb_fixture/reproduce.sh (lines 61–89)
 https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997ec03b9/analysis/crossover_experiments/README.md
 ```
 
@@ -51,7 +51,7 @@ https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997e
 We removed four inspected SNPs at chr22 positions 20,503,731, 20,503,741, 20,503,743 and 20,503,755 from the quality-filtered VCF, then reran WhatsHap. All three boundary switches disappeared. The paternal bracket at chr22:20,959,352–20,961,970 was unchanged. The four positions were selected after inspecting reads in this window.
 
 Four-SNP mask and rephasing command
-https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997ec03b9/analysis/crossover_experiments/reproduce.sh#L53-L89
+analysis/crossover_experiments/chr22_1mb_fixture/reproduce.sh (lines 53–89)
 ```
 
 ### Slide 11 · Spacing and public masks
@@ -65,7 +65,7 @@ Spacing and overlap calculation
 https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997ec03b9/analysis/crossover_experiments/summarize.py
 
 Public mask before phasing
-https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997ec03b9/analysis/crossover_experiments/reproduce.sh#L41-L57
+analysis/crossover_experiments/chr22_1mb_fixture/reproduce.sh (lines 41–57)
 ```
 
 ### Slide 12 · Read-supported paternal candidate
@@ -97,7 +97,7 @@ https://github.com/quinlan-lab/recombinator/blob/a164c2ea5e91debacbe658e85fa38e8
 https://github.com/quinlan-lab/recombinator/blob/a164c2ea5e91debacbe658e85fa38e89ebafad05/recombinator/recombinator.py#L124-L194
 
 WhatsHap depth sensitivity run
-https://github.com/quinlan-lab/tapestry/blob/3d5894a68d5a7c2eb406065bcf19392997ec03b9/analysis/crossover_experiments/reproduce.sh#L58-L59
+analysis/crossover_experiments/chr22_1mb_fixture/reproduce.sh (lines 58–59)
 ```
 
 ### Slide 14 · Platinum Pedigree Inheritance variant filtering

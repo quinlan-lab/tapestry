@@ -7,7 +7,7 @@ conventions. The linked deck is not modified by this analysis.
 
 ## Slide 1 · TODOs from last time (261103)
 
-The preceding [crossover-filter analysis](../crossover_experiments/README.md)
+The preceding [crossover-filter analysis](../crossover_experiments/chr22_1mb_fixture/README.md)
 examined variant quality, public masks, targeted SNP removal, depth, and read
 evidence. The current experiment applies crossover-aware bit-vector matching
 and model methylation in the Nextflow trio path. The 1 Mb fixture is the scope

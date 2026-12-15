@@ -2,7 +2,7 @@
 
 This analysis records the experiments behind
 [the phase-block and methylation deck](https://docs.google.com/presentation/d/1fMsmfMTXjtrsqQmHAlmu7VouI0DEg1I7fLOuYRM2h8c/edit).
-It follows the [crossover-filter experiments](../crossover_experiments/README.md)
+It follows the [crossover-filter experiments](../crossover_experiments/chr22_1mb_fixture/README.md)
 on the same GRCh38 chr22:20,500,000–21,500,000 fixture: child NA12879, father
 NA12877, mother NA12878. See [slide notes](slides.md) for the figure-to-code map.
 

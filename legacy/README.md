@@ -121,8 +121,9 @@ using `bgzip` and `tabix` by default; `--no-index` leaves a plain VCF.
   `trio_dev_data/scripts/trio_dev_data_get_ref.sh`, and `trio_dev_data/scripts/trio_dev_data_create_pedigree.sh` prepare or
   describe fixtures. The reference downloader is used by current CI and trio
   smoke tests; the config is also used by the crossover analysis.
-- `tests/run_nextflow_*.sh` and `analysis/*/reproduce.sh` exercise or reproduce
-  current workflows and analyses.
+- `tests/run_nextflow_*.sh` exercises current workflows. The runners reproduce the
+  [chr22 crossover fixture](../analysis/crossover_experiments/chr22_1mb_fixture/reproduce.sh)
+  and the [trio methylation analysis](../analysis/nextflow-trio-model/reproduce.sh).
 - `src/util/logging.sh` and `src/util/trio_ped.sh` are live Nextflow helpers.
 
 ### Dependencies
@@ -378,7 +379,7 @@ File | Description
 `trio_dev_data/scripts/trio_dev_data_get_ref.sh` | Downloads the reference FASTA for the dev region chromosome from UCSC. Only needs to be run once: `./trio_dev_data/scripts/trio_dev_data_get_ref.sh trio_dev_data`.
 
 The checked-in trio fixture covers GRCh38 chr22:20,500,000–21,500,000.
-The [WhatsHap crossover experiments](../analysis/crossover_experiments/README.md)
+The [WhatsHap crossover experiments](../analysis/crossover_experiments/chr22_1mb_fixture/README.md)
 run locally on that fixture and link to the code and results for the slide
 notes. For local fixture inspection in IGV, open the generated BEDs and
 indexed phased VCFs directly.
