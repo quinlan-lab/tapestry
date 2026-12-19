@@ -175,6 +175,10 @@ class PhaseAndDecisionTests(unittest.TestCase):
         bad = {'p': {**pairs['p'], 'A-T': 2}, 'c': pairs['c']}
         self.assertIn('FLAG_PARENT_PHASE_DISAGREEMENT', check(pairs=bad)['reasons'])
         self.assertEqual(check(pairs=bad)['status'], 'FLAG_READ_CONFLICT')
+        bad_child = {'p': pairs['p'], 'c': {**pairs['c'], 'A-C': 5}}
+        self.assertIn('FLAG_CHILD_PHASE_DISAGREEMENT', check(pairs=bad_child)['reasons'])
+        sparse_child = {'p': pairs['p'], 'c': {'A-T': 3, 'A-C': 2}}
+        self.assertEqual(check(pairs=sparse_child)['status'], 'REVIEW_INSUFFICIENT_EVIDENCE')
 
     def test_invalid_settings(self):
         for change in [dict(mapq=-1), dict(baseq=256), dict(min_anchor_unique_reads=0),
@@ -186,6 +190,52 @@ class PhaseAndDecisionTests(unittest.TestCase):
 
 
 class InputAndCLITests(unittest.TestCase):
+    def test_region_and_spacing_filters_precede_any_vcf_or_bam_access(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            calls, _, ped, _ = fixture(root)
+            first = dict(zip(REQUIRED, ['left', 'kid_0', 'father', CHROM, LEFT, RIGHT]))
+            second = {**first, 'event_id': 'right', 'parent': 'mother',
+                      'position1': RIGHT + 2, 'position2': RIGHT + 5}
+            write_calls(calls, [first, second])
+            bed = root / 'segdups.bed'
+            bed.write_text(f'{CHROM}\t{LEFT - 2}\t{LEFT + 1}\n{CHROM}\t{LEFT}\t{LEFT + 2}\n')
+            out = root / 'out'
+            report = run(calls, root / 'missing.vcf.gz', ped, {}, out, segdup_bed=bed,
+                         cluster_distance_bp=2)
+            self.assertEqual(report['read_audited'], 0)
+            left, right = report['calls']
+            self.assertEqual(left['segdup_overlap_bp'], 3)
+            self.assertIn('FLAG_SEGMENTAL_DUPLICATION', left['reasons'])
+            self.assertEqual(right['reasons'], 'FLAG_NEARBY_CROSSOVER')
+            self.assertEqual((out / 'segdup-mask.bed').read_text(),
+                             f'{CHROM}\t{LEFT - 2}\t{LEFT + 2}\n')
+
+    def test_inferred_calls_use_phased_flank_snvs_and_keep_reported_bracket(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            calls, vcf, ped, bams = fixture(root)
+            header = ('chrom\tleft_block_end\tright_block_start\tside\tchild_phase_set\t'
+                      'parent_phase_set\thaplotype_before\thaplotype_after\n')
+            calls.write_text(header + f'{CHROM}\t{LEFT + 2}\t{RIGHT - 3}\tpaternal\t11\t22\tA\tB\n')
+            settings = replace(Settings(), min_anchor_unique_reads=3)
+            report = run(calls, vcf, ped, bams, root / 'out', settings, inferred_child='kid_0')
+            result = report['calls'][0]
+            self.assertEqual((result['position1'], result['position2']), (LEFT, RIGHT))
+            self.assertEqual((result['bracket_start'], result['bracket_end']), (LEFT + 2, RIGHT - 3))
+            self.assertEqual(result['status'], 'RETAIN_SUPPORTED')
+            bed = root / 'segdups.bed'
+            bed.write_text(f'{CHROM}\t{LEFT - 1}\t{LEFT}\n')
+            report = run(calls, vcf, ped, {}, root / 'masked', settings,
+                         inferred_child='kid_0', segdup_bed=bed)
+            self.assertEqual(report['read_audited'], 0)
+            self.assertEqual(report['calls'][0]['reasons'], 'REVIEW_NO_CLEAN_FLANK_MARKERS')
+            calls.write_text(header + f'{CHROM}\t{LEFT - 1}\t{RIGHT}\tpaternal\t11\t22\tA\tB\n')
+            report = run(calls, vcf, ped, bams, root / 'exact', settings, inferred_child='kid_0')
+            result = report['calls'][0]
+            self.assertEqual((result['position1'], result['position2']), (LEFT, RIGHT))
+            self.assertEqual(result['status'], 'RETAIN_SUPPORTED')
+
     def test_multifamily_cli_nonstandard_contig_and_parameter_effect(self):
         with tempfile.TemporaryDirectory(prefix='read evidence ') as temp:
             root = Path(temp)

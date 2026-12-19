@@ -3,7 +3,7 @@
 import argparse
 import csv
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import TypedDict
 
@@ -14,11 +14,18 @@ HEADER = (
 DISTANCE_BP = 10_000
 COLUMNS = ["event_id", "#child_id", "chromosome", "parent", "position1", "position2",
            "state_before", "state_after", "recombination_cost", "nearest_gap_bp", "clustered"]
-Switch = TypedDict("Switch", {
+Bracket = TypedDict("Bracket", {
     "event_id": str, "#child_id": str, "chromosome": str, "parent": str,
-    "position1": int, "position2": int, "state_before": str, "state_after": str,
-    "recombination_cost": int,
+    "position1": int, "position2": int,
 })
+
+
+class Switch(Bracket):
+    state_before: str
+    state_after: str
+    recombination_cost: int
+
+
 UnresolvedSpan = tuple[str, int, int]  # chromosome, zero-based start, exclusive end
 
 
@@ -49,9 +56,9 @@ def switches(path: Path) -> Iterator[Switch]:
                     }
 
 
-def nearest_gaps(calls: list[Switch]) -> dict[str, int | None]:
+def nearest_gaps(calls: Sequence[Bracket]) -> dict[str, int | None]:
     """Measure bracket edge distances across both parents for each child and contig."""
-    groups: dict[tuple[str, str], list[Switch]] = defaultdict(list)
+    groups: dict[tuple[str, str], list[Bracket]] = defaultdict(list)
     for call in calls:
         groups[call["#child_id"], call["chromosome"]].append(call)
     gaps: dict[str, int | None] = {}
